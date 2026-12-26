@@ -1,0 +1,22 @@
+{{- $groupId := printf "tab-%d" .Ordinal -}}
+{{- $active := int (.Get "active" | default 1) -}}
+{{- .Scratch.Set "tabIndex" 0 -}}
+{{- .Scratch.Set "tabs" (slice) -}}
+{{- $_ := .Inner -}}
+{{- $tabs := .Scratch.Get "tabs" -}}
+<div id="{{ $groupId }}" data-tabs class="tabs relative my-4 rounded-xl border border-rd-gray-alpha-400 bg-rd-gray-100 overflow-hidden">
+  <div role="tablist" aria-orientation="horizontal" class="not-markdown scrollbar-hide flex gap-3.5 overflow-x-auto px-4">
+    {{- range $i, $t := $tabs -}}
+      {{- $idx := add $i 1 -}}
+      {{- $isActive := eq $idx $active -}}
+      <button id="{{ $groupId }}-tab-{{ $idx }}" type="button" role="tab" aria-controls="{{ $groupId }}-panel-{{ $idx }}" aria-selected="{{ if $isActive }}true{{ else }}false{{ end }}" class="inline-flex items-center gap-2 whitespace-nowrap border-b-2 border-transparent py-2 text-sm font-medium text-rd-gray-900 transition-colors hover:text-rd-gray-1000 aria-selected:border-primary aria-selected:text-primary" tabindex="{{ if $isActive }}0{{ else }}-1{{ end }}">{{ with $t.icon }}<i class="{{ . }}" aria-hidden="true"></i>{{ end }}{{ $t.title }}</button>
+    {{- end -}}
+  </div>
+  <div class="rounded-lg bg-rd-background-100/70 shadow-sm p-4">
+    {{- range $i, $t := $tabs -}}
+      {{- $idx := add $i 1 -}}
+      {{- $isActive := eq $idx $active -}}
+      <div id="{{ $groupId }}-panel-{{ $idx }}" role="tabpanel" aria-labelledby="{{ $groupId }}-tab-{{ $idx }}" class="markdown-body min-w-0"{{ if not $isActive }} hidden{{ end }}>{{ $t.content }}</div>
+    {{- end -}}
+  </div>
+</div>

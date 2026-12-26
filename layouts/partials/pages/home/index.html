@@ -1,0 +1,25 @@
+{{- $mainSections := site.Params.mainsections | default (slice "posts") -}}
+{{- $allPosts := where site.RegularPages "Section" "in" $mainSections -}}
+{{- $stickyPosts := where $allPosts "Params.sticky" true -}}
+{{- $stickyNumPosts := where $allPosts "Params.sticky" "gt" 0 -}}
+{{- $pinned := union $stickyPosts $stickyNumPosts -}}
+{{- $regular := $allPosts | complement $pinned -}}
+{{- $sortedPosts := ($pinned.ByDate.Reverse) | append ($regular.ByDate.Reverse) -}}
+{{- $paginator := .Paginate $sortedPosts -}}
+<div class="flex w-9/10 items-start justify-center gap-10 sm:w-6/7">
+  {{- if ne site.Params.home.sidebar.enable false }}
+    {{ partial "pages/home/sidebar.html" . }}
+  {{- end }}
+
+  <div id="main-content" class="relative h-full min-w-0 flex-1 max-w-content transition-[max-width,width] duration-200 ease-in-out">
+    <ul>
+      {{- range $paginator.Pages }}
+        {{ partial "pages/home/post-card.html" . }}
+      {{- end }}
+    </ul>
+
+    <div class="px-7 py-5">
+      {{ partial "components/paginator.html" . }}
+    </div>
+  </div>
+</div>

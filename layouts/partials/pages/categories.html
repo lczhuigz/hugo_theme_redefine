@@ -1,0 +1,18 @@
+<div class="mb-4 pt-5 sm:mb-6 sm:pt-0 md:mb-8">
+  {{ partial "components/page-title.html" (dict "title" (.Title | default (i18n "categories" | default "Categories")) "showBorder" true) }}
+
+  <ul class="columns-1 gap-10 md:columns-2">
+    {{- range site.Taxonomies.categories.ByCount }}
+    <li data-category-group class="mb-8 break-inside-avoid">
+      <div class="relative px-5 z-10 flex min-h-15 items-center justify-between overflow-hidden rounded-full border border-rd-gray-alpha-400 bg-rd-background-100 shadow-rd">
+        <a class="flex min-w-0 items-center text-xl font-semibold text-rd-gray-1000 transition-colors hover:text-primary" href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a>
+        <span class="flex items-center text-rd-gray-900 font-mono text-sm px-2 bg-rd-gray-100 rounded-full aspect-square">{{ .Count }}</span>
+      </div>
+    </li>
+    {{- end }}
+  </ul>
+
+  {{- if .Content }}
+  <div class="markdown-body text-rd-gray-1000">{{ .Content }}</div>
+  {{- end }}
+</div>

@@ -1,0 +1,18 @@
+{{- $postCount := .count | default 0 -}}
+{{- $isAuto := .auto -}}
+{{- $labelList := .list | default (slice) -}}
+{{- $level := 1 -}}
+{{- if ge $postCount 8 -}}
+  {{- $level = int (math.Floor (div (math.Log (float $postCount)) 0.6931471805599453)) -}}
+  {{- $level = sub $level 1 -}}
+{{- end -}}
+{{- if lt $level 1 }}{{ $level = 1 }}{{ end -}}
+{{- if and (eq $isAuto false) (gt (len $labelList) 0) -}}
+  {{- if gt $level (len $labelList) -}}
+    {{- index $labelList (sub (len $labelList) 1) -}}
+  {{- else -}}
+    {{- index $labelList (sub $level 1) -}}
+  {{- end -}}
+{{- else -}}
+  {{- printf "Lv%d" $level -}}
+{{- end -}}

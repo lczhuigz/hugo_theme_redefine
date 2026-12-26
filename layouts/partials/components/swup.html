@@ -1,0 +1,18 @@
+<script src="{{ "/js/build/libs/Swup.min.js" | relURL }}"></script>
+<script src="{{ "/js/build/libs/SwupSlideTheme.min.js" | relURL }}"></script>
+<script src="{{ "/js/build/libs/SwupScriptsPlugin.min.js" | relURL }}"></script>
+<script src="{{ "/js/build/libs/SwupProgressPlugin.min.js" | relURL }}"></script>
+<script src="{{ "/js/build/libs/SwupScrollPlugin.min.js" | relURL }}"></script>
+<script src="{{ "/js/build/libs/SwupPreloadPlugin.min.js" | relURL }}"></script>
+<script>
+  window.swup = new Swup({
+    plugins: [
+      new SwupScriptsPlugin({ optin: true }),
+      new SwupProgressPlugin(),
+      new SwupScrollPlugin({ offset: 80 }),
+      new SwupSlideTheme({ mainElement: "#page-content" }),
+      new SwupPreloadPlugin(),
+    ],
+    containers: ["#swup"],
+  });
+</script>

@@ -1,0 +1,4 @@
+{{- $wc := int (partial "helpers/wordcount.html" .) -}}
+{{- $mins := int (math.Ceil (div (float $wc) 300.0)) -}}
+{{- if lt $mins 1 }}{{ $mins = 1 }}{{ end -}}
+{{- $mins -}}

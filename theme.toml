@@ -1,0 +1,18 @@
+name = "Redefine"
+license = "GPL-3.0"
+licenselink = "https://github.com/EvanNotFound/hexo-theme-redefine/blob/main/LICENSE"
+description = "A Hugo port of Hexo Theme Redefine with full visual and functional parity."
+homepage = "https://github.com/EvanNotFound/hexo-theme-redefine"
+demosite = "https://redefine.ohevan.com"
+tags = ["blog", "minimal", "modern", "dark-mode", "swup", "responsive", "redefine", "tailwind"]
+features = ["dark-mode", "swup-spa", "local-search", "waline", "aplayer", "mermaid", "mathjax", "toc", "essays", "bookmarks", "masonry", "callouts"]
+min_version = "0.128.0"
+
+[author]
+  name = "lczhuigz (Ported from EvanNotFound/hexo-theme-redefine)"
+  homepage = "https://blog.lczhuigz.cn/"
+
+[original]
+  name = "EvanNotFound"
+  homepage = "https://ohevan.com"
+  repo = "https://github.com/EvanNotFound/hexo-theme-redefine"

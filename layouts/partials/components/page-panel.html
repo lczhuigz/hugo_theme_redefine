@@ -1,0 +1,14 @@
+{{- $page := .page -}}
+{{- $pageBody := .pageBody -}}
+<div class="box-border mb-4 rounded-none border-0 bg-rd-background-100 px-1 py-5 shadow-none sm:mb-8 sm:rounded-2xl sm:border sm:border-rd-gray-alpha-400 sm:p-8 sm:shadow-rd">
+  {{- if $pageBody }}{{ $pageBody | safeHTML }}{{ end }}
+
+  <div class="markdown-body text-rd-gray-1000">
+    {{- if not $pageBody }}<h1>{{ $page.Title }}</h1>{{ end }}
+    {{ $page.Content }}
+  </div>
+
+  {{- if or (eq $page.Params.comment true) (eq $page.Params.comments true) }}
+    {{ partial "components/comments/index.html" $page }}
+  {{- end }}
+</div>

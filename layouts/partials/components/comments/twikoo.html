@@ -1,0 +1,30 @@
+{{- $cfg := site.Params.comment.config.twikoo -}}
+{{- if $cfg.server_url }}
+<div class="twikoo-container">
+  <script{{ if ne site.Params.global.single_page false }} data-swup-reload-script{{ end }} src="https://cdnjs.cloudflare.com/ajax/libs/twikoo/{{ $cfg.version | default "1.6.10" }}/twikoo.all.min.js"></script>
+  <div id="twikoo-comment"></div>
+  <script{{ if ne site.Params.global.single_page false }} data-swup-reload-script{{ end }}>
+    (function() {
+      const startPath = location.pathname;
+      const startTime = Date.now();
+      const runTwikoo = () => {
+        if (location.pathname !== startPath) return;
+        const container = document.getElementById('twikoo-comment');
+        if (!container || typeof twikoo === 'undefined') {
+          if (Date.now() - startTime < 5000) setTimeout(runTwikoo, 200);
+          return;
+        }
+        container.innerHTML = '';
+        const opts = {
+          el: '#twikoo-comment',
+          envId: {{ $cfg.server_url | jsonify | safeJS }},
+          path: location.pathname
+        };
+        {{- with $cfg.region }}opts.region = {{ . | jsonify | safeJS }};{{ end }}
+        twikoo.init(opts);
+      };
+      runTwikoo();
+    })();
+  </script>
+</div>
+{{- end }}

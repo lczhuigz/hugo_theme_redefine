@@ -1,0 +1,9 @@
+{{- $raw := . | default "" | printf "%v" | strings.TrimSpace -}}
+{{- if not $raw -}}
+  {{- "" -}}
+{{- else if or (hasPrefix $raw "http://") (hasPrefix $raw "https://") (hasPrefix $raw "//") (hasPrefix $raw "data:") (hasPrefix $raw "mailto:") (hasPrefix $raw "tel:") (hasPrefix $raw "#") -}}
+  {{- $raw -}}
+{{- else -}}
+  {{- $clean := cond (hasPrefix $raw "/") $raw (printf "/%s" $raw) -}}
+  {{- $clean | relURL -}}
+{{- end -}}

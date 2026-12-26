@@ -1,0 +1,6 @@
+{{- $mainSections := site.Params.mainsections | default (slice "posts") -}}
+{{- $posts := where site.RegularPages "Section" "in" $mainSections -}}
+<div class="mb-4 pt-5 sm:mb-6 sm:pt-0 md:mb-8">
+  {{ partial "components/page-title.html" (dict "title" (.Title | default (i18n "archives" | default "Archives")) "showBorder" true) }}
+  {{ partial "components/posts-list.html" $posts }}
+</div>

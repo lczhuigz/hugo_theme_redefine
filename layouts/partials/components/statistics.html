@@ -1,0 +1,18 @@
+{{- $mainSections := site.Params.mainsections | default (slice "posts") -}}
+{{- $postsCount := len (where site.RegularPages "Section" "in" $mainSections) -}}
+{{- $tagsCount := len site.Taxonomies.tags -}}
+{{- $catsCount := len site.Taxonomies.categories -}}
+<div class="statistics flex justify-around my-2.5">
+  <a data-navbar-close class="item tag-count-item flex flex-col justify-center items-center w-20" href="{{ "/tags/" | relURL }}">
+    <div class="number text-xl text-rd-gray-1000 font-semibold">{{ $tagsCount }}</div>
+    <div class="label text-rd-gray-900 text-sm">{{ i18n "tags" | default "Tags" }}</div>
+  </a>
+  <a data-navbar-close class="item tag-count-item flex flex-col justify-center items-center w-20" href="{{ "/categories/" | relURL }}">
+    <div class="number text-xl text-rd-gray-1000 font-semibold">{{ $catsCount }}</div>
+    <div class="label text-rd-gray-900 text-sm">{{ i18n "categories" | default "Categories" }}</div>
+  </a>
+  <a data-navbar-close class="item tag-count-item flex flex-col justify-center items-center w-20" href="{{ "/archives/" | relURL }}">
+    <div class="number text-xl text-rd-gray-1000 font-semibold">{{ $postsCount }}</div>
+    <div class="label text-rd-gray-900 text-sm">{{ i18n "posts" | default "Posts" }}</div>
+  </a>
+</div>

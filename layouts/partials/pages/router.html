@@ -1,0 +1,75 @@
+{{- $page := .page -}}
+{{- $pageKind := .pageKind -}}
+{{- if site.Params.global.scroll_progress.bar }}
+<div class="fixed top-0 left-0 z-50 w-full">
+  <span id="reading-progress" data-reading-progress role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" class="invisible absolute top-0 left-0 h-0.5 w-0 bg-primary transition-[width,opacity] duration-100 ease-in-out"></span>
+</div>
+{{- end }}
+{{- if or (eq site.Params.global.preloader true) (eq site.Params.global.preloader.enable true) }}
+{{ partial "components/preloader.html" $page }}
+{{- end }}
+<main class="relative box-border h-auto w-full bg-rd-background-100" id="swup">
+  {{- if eq $pageKind "home" }}
+    {{ partial "pages/home/banner-region.html" $page }}
+  {{- end }}
+
+  <div id="page-shell" class="relative flex min-h-dvh flex-col justify-between pt-[var(--current-navbar-height)] transition-[padding] duration-200 ease-linear">
+    <div id="page-header" data-state="visible" class="fixed top-0 right-0 z-40 box-border h-[var(--current-navbar-height)] w-full transition-[transform,padding-left,height] duration-200 ease-out data-[state=hidden]:-translate-y-full">
+      {{ partial "components/navbar.html" $page }}
+    </div>
+
+    <div id="page-content" class="transition-fade-up box-border flex w-full justify-center pt-0 pb-8 sm:py-10">
+      {{- if eq $pageKind "home" }}
+        {{ partial "pages/home/index.html" $page }}
+      {{- else if eq $pageKind "post" }}
+        {{ partial "pages/post/index.html" $page }}
+      {{- else }}
+        <div id="main-content" class="relative box-border h-full w-9/10 max-w-content transition-[max-width,width] duration-200 ease-in-out sm:w-6/7 md:w-4/5">
+          {{- if eq $pageKind "archive" }}
+            {{ partial "pages/archive.html" $page }}
+          {{- else if eq $pageKind "category" }}
+            {{ partial "pages/category.html" $page }}
+          {{- else if eq $pageKind "tag" }}
+            {{ partial "pages/tag.html" $page }}
+          {{- else if eq $pageKind "categories" }}
+            {{ partial "pages/categories.html" $page }}
+          {{- else if eq $pageKind "tags" }}
+            {{ partial "pages/tags.html" $page }}
+          {{- else if eq $pageKind "friends" }}
+            {{ partial "components/page-panel.html" (dict "page" $page "pageBody" (partial "pages/friends.html" $page)) }}
+          {{- else if eq $pageKind "essays" }}
+            {{ partial "components/page-panel.html" (dict "page" $page "pageBody" (partial "pages/essays.html" $page)) }}
+          {{- else if eq $pageKind "masonry" }}
+            {{ partial "pages/masonry.html" $page }}
+          {{- else if eq $pageKind "bookmarks" }}
+            {{ partial "pages/bookmarks.html" $page }}
+          {{- else if eq $pageKind "not-found" }}
+            {{ partial "pages/not-found.html" $page }}
+          {{- else }}
+            {{ partial "components/page-panel.html" (dict "page" $page "pageBody" "") }}
+          {{- end }}
+        </div>
+      {{- end }}
+    </div>
+
+    {{ partial "components/footer.html" $page }}
+  </div>
+
+  {{- if eq $pageKind "post" }}
+    {{ partial "pages/post/tools.html" $page }}
+  {{- end }}
+
+  <aside id="side-tools" data-state="visible" class="fixed right-3 bottom-6 z-30 opacity-100 transition-opacity duration-200 data-[state=hidden]:pointer-events-none data-[state=hidden]:opacity-0 motion-reduce:transition-none sm:right-10">
+    {{ partial "components/side-tools.html" $page }}
+  </aside>
+
+  {{ partial "components/image-viewer.html" $page }}
+
+  {{- if ne site.Params.navbar.search.enable false }}
+    {{ partial "components/local-search.html" $page }}
+  {{- end }}
+</main>
+
+{{- if ne site.Params.global.single_page false }}
+  {{ partial "components/swup.html" $page }}
+{{- end }}

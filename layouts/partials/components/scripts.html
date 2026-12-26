@@ -1,0 +1,29 @@
+<script type="module" src="{{ "/js/build/main.js" | relURL }}"></script>
+
+{{- $sub := site.Params.home_banner.subtitle | default (dict) -}}
+{{- $subText := $sub.text | default (slice) -}}
+{{- $hasSubtitle := false -}}
+{{- if reflect.IsSlice $subText }}{{- if gt (len $subText) 0 }}{{ $hasSubtitle = true }}{{ end -}}{{- else if $subText }}{{ $hasSubtitle = true }}{{- end -}}
+{{- if or $hasSubtitle $sub.hitokoto.enable }}
+<script src="{{ "/js/build/libs/Typed.min.js" | relURL }}"></script>
+{{- end }}
+
+{{- if site.Params.plugins.mermaid.enable }}
+  {{- $mv := site.Params.plugins.mermaid.version | default "11.4.1" -}}
+  {{- if eq $mv "11.4.1" }}
+<script src="{{ "/js/build/libs/mermaid.min.js" | relURL }}"></script>
+  {{- else }}
+<script src="https://cdn.jsdelivr.net/npm/mermaid@{{ $mv }}/dist/mermaid.min.js"></script>
+  {{- end }}
+{{- end }}
+
+{{- $isMasonry := or (in (slice "masonry" "gallery" "photos") (.Params.template | default .Type)) (gt (len (hugo.Data.masonry | default (slice))) 0) -}}
+{{- if $isMasonry }}
+<script src="{{ "/js/build/libs/minimasonry.min.js" | relURL }}" data-swup-reload-script></script>
+{{- end }}
+
+<script src="{{ "/js/build/libs/moment-with-locales.min.js" | relURL }}"></script>
+{{- if site.Params.articles.pangu_js }}
+<script src="{{ "/js/build/libs/pangu.min.js" | relURL }}"></script>
+{{- end }}
+{{ partial "helpers/mathjax.html" . }}

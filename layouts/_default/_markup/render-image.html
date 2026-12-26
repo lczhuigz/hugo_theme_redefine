@@ -1,0 +1,22 @@
+{{- $src := partial "helpers/resolve-url.html" .Destination -}}
+{{- $alt := .Text | default "" -}}
+{{- $title := .Title | default "" -}}
+{{- $lazyload := ne site.Params.articles.lazyload false -}}
+{{- $caption := site.Params.articles.style.image_caption | default false -}}
+{{- $blank := "data:image/gif;base64,R0lGODlhAQABAAAAACw=" | safeURL -}}
+{{- if $caption -}}
+  <figure class="image-caption">
+    {{- if $lazyload -}}
+    <img src="{{ $blank }}" data-lazy-src="{{ $src }}" data-lazy-state="pending" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" />
+    {{- else -}}
+    <img src="{{ $src }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" />
+    {{- end -}}
+    {{- with ($title | default $alt) }}<figcaption>{{ . }}</figcaption>{{ end -}}
+  </figure>
+{{- else -}}
+  {{- if $lazyload -}}
+  <img src="{{ $blank }}" data-lazy-src="{{ $src }}" data-lazy-state="pending" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" />
+  {{- else -}}
+  <img src="{{ $src }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" />
+  {{- end -}}
+{{- end -}}

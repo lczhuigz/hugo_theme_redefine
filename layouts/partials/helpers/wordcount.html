@@ -1,0 +1,7 @@
+{{- /* CJK-aware word count matching hexo-wordcount */ -}}
+{{- $plain := .Plain | default "" -}}
+{{- $cjk := len (findRE `[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]` $plain) -}}
+{{- $latin := len (findRE `[A-Za-z0-9_]+` $plain) -}}
+{{- $total := add $cjk $latin -}}
+{{- if eq $total 0 }}{{ $total = .WordCount }}{{ end -}}
+{{- $total -}}

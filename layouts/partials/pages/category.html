@@ -1,0 +1,14 @@
+{{- $paginator := .Paginate .Pages.ByDate.Reverse -}}
+<div class="mb-4 pt-5 sm:mb-6 sm:pt-0 md:mb-8">
+  {{ partial "components/page-title.html" (dict "title" .Title "showBorder" true "iconClass" "fa-regular fa-folder text-rd-gray-800") }}
+  {{ partial "components/posts-list.html" $paginator.Pages }}
+
+  {{- if .Content }}
+  <div class="markdown-body text-rd-gray-1000">{{ .Content }}</div>
+  {{- end }}
+
+  {{- if or (eq .Params.comment true) (eq .Params.comments true) }}
+    {{ partial "components/comments/index.html" . }}
+  {{- end }}
+</div>
+{{ partial "components/paginator.html" . }}

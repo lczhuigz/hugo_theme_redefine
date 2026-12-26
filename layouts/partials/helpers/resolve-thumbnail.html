@@ -1,0 +1,16 @@
+{{- $page := . -}}
+{{- $thumb := "" -}}
+{{- if and (isset $page.Params "thumbnail") (eq $page.Params.thumbnail false) -}}
+  {{- $thumb = "" -}}
+{{- else if $page.Params.thumbnail -}}
+  {{- $thumb = $page.Params.thumbnail -}}
+{{- else if $page.Params.cover -}}
+  {{- $thumb = $page.Params.cover -}}
+{{- else if $page.Params.banner -}}
+  {{- $thumb = $page.Params.banner -}}
+{{- end -}}
+{{- if $thumb -}}
+  {{- partial "helpers/resolve-url.html" $thumb -}}
+{{- else -}}
+  {{- "" -}}
+{{- end -}}

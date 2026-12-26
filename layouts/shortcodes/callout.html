@@ -1,0 +1,45 @@
+{{- $variants := slice "default" "gray" "success" "warning" "yellow" "danger" "red" "primary" "purple" "question" "orange" "info" "blue" "green" "tip" "pink" -}}
+{{- $type := "default" -}}
+{{- $icon := "" -}}
+{{- $title := "" -}}
+{{- if .IsNamedParams -}}
+  {{- $type = .Get "type" | default "default" -}}
+  {{- $icon = .Get "icon" | default "" -}}
+  {{- $title = .Get "title" | default "" -}}
+{{- else -}}
+  {{- $p0 := .Get 0 | default "default" -}}
+  {{- $p1 := .Get 1 | default "" -}}
+  {{- $p2 := .Get 2 | default "" -}}
+  {{- $type = $p0 -}}
+  {{- if $p2 -}}
+    {{- $icon = $p1 -}}
+    {{- $title = $p2 -}}
+  {{- else if $p1 -}}
+    {{- if hasPrefix $p1 "fa-" -}}
+      {{- $icon = $p1 -}}
+    {{- else -}}
+      {{- $title = $p1 -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not (in $variants $type) }}{{ $type = "default" }}{{ end -}}
+{{- if and $icon (not (strings.Contains $icon " ")) -}}
+  {{- if hasPrefix $icon "fa-" }}{{ $icon = printf "fa-solid %s" $icon }}{{ end -}}
+{{- end -}}
+{{- $kind := cond (ne $title "") "titled" "simple" -}}
+{{- $body := .Inner | strings.TrimSpace | .Page.RenderString (dict "display" "block") -}}
+{{- if eq $kind "titled" -}}
+<aside class="callout relative mb-4 flex flex-row gap-2 rounded-xl border border-rd-gray-alpha-400 bg-(--callout-bg-color) p-3 pl-1" data-kind="titled" data-variant="{{ $type }}" role="note">
+  <div aria-hidden="true" class="w-0.5 shrink-0 self-stretch rounded-full bg-(--callout-primary-color) opacity-60"></div>
+  <div class="flex min-w-0 flex-1 flex-col gap-2">
+    <div class="flex items-center gap-2 font-semibold tracking-tight">{{ with $icon }}<i class="{{ . }} shrink-0 text-sm leading-none text-(--callout-primary-color)" aria-hidden="true"></i> {{ end }}{{ $title | .Page.RenderString }}</div>
+    <div class="markdown-body min-w-0 flex-1">{{ $body }}</div>
+  </div>
+</aside>
+{{- else -}}
+<aside class="callout relative mb-4 flex flex-row items-center gap-2 rounded-xl border border-rd-gray-alpha-400 bg-(--callout-bg-color) p-3 pl-1" data-kind="simple" data-variant="{{ $type }}" role="note">
+  <div aria-hidden="true" class="w-0.5 shrink-0 self-stretch rounded-full bg-(--callout-primary-color) opacity-60"></div>
+  {{- with $icon }}<i class="{{ . }} shrink-0 text-sm leading-none text-(--callout-primary-color)" aria-hidden="true"></i>{{ end }}
+  <div class="markdown-body min-w-0 flex-1">{{ $body }}</div>
+</aside>
+{{- end -}}

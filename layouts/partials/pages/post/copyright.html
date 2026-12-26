@@ -1,0 +1,32 @@
+{{- $author := .Params.author | default site.Params.info.author | default site.Title -}}
+{{- $dateFmt := printf "%s %s" (site.Params.dateformat | default "2006-01-02") (site.Params.timeformat | default "15:04:05") -}}
+{{- $licenses := dict
+  "all_rights_reserved" (printf (i18n "copyright.all_rights_reserved" | default "All Rights Reserved &#169; %s") $author)
+  "cc_by" (printf (i18n "copyright.license_content" | default "This work is licensed under %s.") `<a class="text-primary underline underline-offset-2" href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a>`)
+  "cc_by_sa" (printf (i18n "copyright.license_content" | default "This work is licensed under %s.") `<a class="text-primary underline underline-offset-2" href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>`)
+  "cc_by_nc" (printf (i18n "copyright.license_content" | default "This work is licensed under %s.") `<a class="text-primary underline underline-offset-2" href="https://creativecommons.org/licenses/by-nc/4.0" target="_blank" rel="noopener">CC BY-NC 4.0</a>`)
+  "cc_by_nd" (printf (i18n "copyright.license_content" | default "This work is licensed under %s.") `<a class="text-primary underline underline-offset-2" href="https://creativecommons.org/licenses/by-nd/4.0" target="_blank" rel="noopener">CC BY-ND 4.0</a>`)
+  "cc_by_nc_sa" (printf (i18n "copyright.license_content" | default "This work is licensed under %s.") `<a class="text-primary underline underline-offset-2" href="https://creativecommons.org/licenses/by-nc-sa/4.0" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>`)
+  "public_domain" (i18n "copyright.public_domain" | default "This work is in the public domain.")
+-}}
+{{- $licenseKey := .Params.license | default site.Params.articles.copyright.default | default "cc_by_nc_sa" -}}
+{{- $licenseText := index $licenses $licenseKey | default (index $licenses "cc_by_nc_sa") -}}
+{{- with .Params.copyright }}{{- $licenseText = . -}}{{- end -}}
+<div class="relative box-border w-full rounded-xl border border-rd-gray-alpha-400 bg-rd-gray-100 px-3 py-2.5 font-[family-name:var(--font-article-title)] text-base text-rd-gray-1000">
+  <dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1">
+    <dt class="text-rd-gray-900">{{ i18n "copyright.title" | default "Title" }}</dt>
+    <dd class="min-w-0 truncate">{{ .Title }}</dd>
+    <dt class="text-rd-gray-900">{{ i18n "copyright.author" | default "Author" }}</dt>
+    <dd class="min-w-0 truncate">{{ $author }}</dd>
+    <dt class="text-rd-gray-900">{{ i18n "copyright.published" | default "Published" }}</dt>
+    <dd><time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format $dateFmt }}</time></dd>
+    {{- if and .Lastmod (ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) }}
+    <dt class="text-rd-gray-900">{{ i18n "copyright.update_time" | default "Updated at" }}</dt>
+    <dd><time datetime="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Lastmod.Format $dateFmt }}</time></dd>
+    {{- end }}
+    <dt class="text-rd-gray-900">{{ i18n "copyright.link" | default "Link" }}</dt>
+    <dd class="min-w-0 truncate"><a class="text-primary underline underline-offset-2" href="{{ .Permalink }}">{{ .Permalink }}</a></dd>
+    <dt class="text-rd-gray-900">{{ i18n "copyright.license_title" | default "License" }}</dt>
+    <dd class="min-w-0">{{ $licenseText | safeHTML }}</dd>
+  </dl>
+</div>

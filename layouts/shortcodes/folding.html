@@ -1,0 +1,19 @@
+{{- $variant := "default" -}}
+{{- $title := "" -}}
+{{- $open := false -}}
+{{- if .IsNamedParams -}}
+  {{- $variant = .Get "style" | default (.Get "class") | default "default" -}}
+  {{- $title = .Get "title" | default "" -}}
+  {{- $open = eq (printf "%v" (.Get "open" | default "false")) "true" -}}
+{{- else -}}
+  {{- $variant = .Get 0 | default "default" -}}
+  {{- $title = .Get 1 | default "" -}}
+{{- end -}}
+{{- $body := .Inner | strings.TrimSpace | .Page.RenderString (dict "display" "block") -}}
+<details class="folding group relative my-4 rounded-xl border border-rd-gray-alpha-400 bg-rd-gray-100" data-variant="{{ $variant }}"{{ if $open }} open{{ end }} data-header-exclude>
+  <summary class="not-markdown flex cursor-pointer items-center rounded-[calc(0.75rem-1px)] px-4 py-3 group-open:rounded-b-none">
+    <span>{{ $title }}</span>
+    <i class="fa-solid fa-chevron-right ml-auto pt-[3px] transition-transform duration-200 group-open:rotate-90" aria-hidden="true"></i>
+  </summary>
+  <div class="markdown-body min-w-0 p-4">{{ $body }}</div>
+</details>

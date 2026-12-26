@@ -1,0 +1,22 @@
+{{- $lang := site.Language.Lang | default "en" -}}
+{{- $codeStyle := site.Params.articles.code_block.style | default "default" -}}
+{{- if not (in (slice "mac" "default") $codeStyle) }}{{ $codeStyle = "default" }}{{ end -}}
+{{- $headingSpacing := site.Params.articles.style.heading_spacing | default "default" -}}
+{{- if not (in (slice "compact" "spacious") $headingSpacing) }}{{ $headingSpacing = "default" }}{{ end -}}
+{{- $imageAlign := site.Params.articles.style.image_alignment | default "center" -}}
+{{- if not (in (slice "left" "center") $imageAlign) }}{{ $imageAlign = "center" }}{{ end -}}
+{{- $tagStyle := site.Params.page_templates.tags_style | default "cloud" -}}
+{{- $aplayerMode := site.Params.plugins.aplayer.type | default "default" -}}
+<!DOCTYPE html>
+<html lang="{{ $lang }}" data-code-style="{{ $codeStyle }}" data-heading-spacing="{{ $headingSpacing }}" data-image-alignment="{{ $imageAlign }}" data-tag-style="{{ $tagStyle }}" data-aplayer-mode="{{ $aplayerMode }}">
+{{ partial "components/head.html" . }}
+
+<body>
+  {{- block "main" . }}{{- end }}
+  {{ partial "components/scripts.html" . }}
+  {{- if site.Params.plugins.aplayer.enable }}
+  {{ partial "components/aplayer.html" . }}
+  {{- end }}
+</body>
+
+</html>

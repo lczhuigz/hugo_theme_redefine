@@ -1,0 +1,15 @@
+{{- $cols := 2 -}}
+{{- $gap := "16px" -}}
+{{- if .IsNamedParams -}}
+  {{- $cols = int (.Get "cols" | default 2) -}}
+  {{- $gap = .Get "gap" | default "16px" -}}
+{{- else -}}
+  {{- with .Get 0 }}{{ $cols = int . }}{{ end -}}
+  {{- with .Get 1 }}{{ $gap = . }}{{ end -}}
+{{- end -}}
+{{- if not (strings.Contains (printf "%v" $gap) "px") -}}
+  {{- if not (findRE `[a-z%]` (printf "%v" $gap)) }}{{ $gap = printf "%vpx" $gap }}{{ end -}}
+{{- end -}}
+<div class="grid my-4" style="grid-template-columns: repeat({{ $cols }}, minmax(0, 1fr)); gap: {{ $gap }};">
+  {{ .Inner | .Page.RenderString (dict "display" "block") }}
+</div>

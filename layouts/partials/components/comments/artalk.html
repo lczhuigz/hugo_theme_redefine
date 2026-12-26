@@ -1,0 +1,40 @@
+{{- $cfg := site.Params.comment.config.artalk -}}
+{{- if and $cfg.server $cfg.site }}
+<div id="artalk-comment"></div>
+<script{{ if ne site.Params.global.single_page false }} data-swup-reload-script{{ end }}>
+  (function() {
+    const ensureCss = () => {
+      if (document.getElementById("artalk-css")) return;
+      const l = document.createElement("link");
+      l.id = "artalk-css"; l.rel = "stylesheet";
+      l.href = "https://cdn.jsdelivr.net/npm/artalk/dist/Artalk.css";
+      document.head.appendChild(l);
+    };
+    const ensureScript = () => {
+      if (document.getElementById("artalk-script")) return;
+      const s = document.createElement("script");
+      s.id = "artalk-script"; s.async = true;
+      s.src = "https://cdn.jsdelivr.net/npm/artalk/dist/Artalk.js";
+      document.body.appendChild(s);
+    };
+    const startTime = Date.now();
+    const run = () => {
+      const container = document.getElementById("artalk-comment");
+      if (!container) return;
+      if (window.Artalk) {
+        ensureCss();
+        try { window.__artalk_instance?.destroy?.(); } catch (e) {}
+        window.__artalk_instance = Artalk.init({
+          el: "#artalk-comment",
+          server: {{ $cfg.server | jsonify | safeJS }},
+          site: {{ $cfg.site | jsonify | safeJS }}
+        });
+        return;
+      }
+      ensureScript();
+      if (Date.now() - startTime < 5000) setTimeout(run, 200);
+    };
+    run();
+  })();
+</script>
+{{- end }}

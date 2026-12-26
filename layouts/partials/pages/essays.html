@@ -1,0 +1,25 @@
+{{- $essays := hugo.Data.essays | default (slice) -}}
+{{- $sorted := sort $essays "date" "desc" -}}
+{{- $avatar := partial "helpers/resolve-url.html" (site.Params.defaults.avatar | default "/images/redefine-avatar.svg") -}}
+<div class="mb-4">
+  {{ partial "components/page-title.html" (dict "title" .Title) }}
+  <ul class="mb-4 flex flex-col gap-6">
+    {{- range $sorted }}
+    {{- $dateStr := printf "%v" .date -}}
+    {{- $isoDate := $dateStr -}}
+    {{- with (try (time.AsTime $dateStr)) -}}
+      {{- if not .Err }}{{ $isoDate = .Value.Format "2006-01-02T15:04:05Z07:00" }}{{ end -}}
+    {{- end }}
+    <li class="relative flex w-full flex-row">
+      <div class="mr-4 size-10 shrink-0 overflow-hidden rounded-2xl border border-rd-gray-alpha-400 p-px">
+        <img src="{{ $avatar }}" alt="" class="h-full w-full rounded-[calc(1rem-1px)] object-cover">
+      </div>
+      <div class="w-full overflow-hidden rounded-2xl rounded-tl-none border border-rd-gray-alpha-400">
+        <time data-essay-date data-date="{{ $isoDate }}" datetime="{{ $isoDate }}" class="block border-b border-rd-gray-alpha-400 bg-zinc-50 px-4 py-1.5 text-sm text-rd-gray-900 dark:bg-zinc-800">{{ $dateStr }}</time>
+        <div class="essay markdown-body px-4 py-2">{{ .content | $.RenderString }}</div>
+      </div>
+      <div class="absolute top-3 left-12 size-2 -rotate-45 transform border-t border-l border-solid border-rd-gray-alpha-400 bg-zinc-50 dark:bg-zinc-800"></div>
+    </li>
+    {{- end }}
+  </ul>
+</div>

@@ -1,0 +1,3 @@
+{{- $bordered := .showBorder | default false -}}
+{{- $iconClass := .iconClass | default "" -}}
+<h1 class="{{ if $bordered }}text-4xl mt-4 mb-8 font-medium font-display tracking-tight border-b border-rd-gray-alpha-400 pb-2{{ else }}mt-1.5 mb-9 text-5xl leading-none font-medium text-rd-gray-1000{{ end }}">{{ with $iconClass }}<i class="{{ . }}" aria-hidden="true"></i>&nbsp;{{ end }}{{ .title }}</h1>

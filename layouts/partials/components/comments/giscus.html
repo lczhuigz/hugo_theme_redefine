@@ -1,0 +1,32 @@
+{{- $cfg := site.Params.comment.config.giscus -}}
+{{- if and $cfg.repo $cfg.repo_id $cfg.category_id }}
+<div id="giscus-container"></div>
+<script{{ if ne site.Params.global.single_page false }} data-swup-reload-script{{ end }} defer>
+  (function() {
+    const container = document.getElementById("giscus-container");
+    if (!container) return;
+    if (container.querySelector("iframe.giscus-frame") || container.dataset.giscusInit === "true") return;
+    const s = document.createElement("script");
+    const attrs = {
+      src: "https://giscus.app/client.js",
+      "data-repo": {{ $cfg.repo | jsonify | safeJS }},
+      "data-repo-id": {{ $cfg.repo_id | jsonify | safeJS }},
+      "data-category": {{ ($cfg.category | default "") | jsonify | safeJS }},
+      "data-category-id": {{ $cfg.category_id | jsonify | safeJS }},
+      "data-mapping": {{ ($cfg.mapping | default "pathname") | jsonify | safeJS }},
+      "data-strict": {{ (printf "%v" ($cfg.strict | default "0")) | jsonify | safeJS }},
+      "data-reactions-enabled": {{ (printf "%v" ($cfg.reactions_enabled | default "1")) | jsonify | safeJS }},
+      "data-emit-metadata": {{ (printf "%v" ($cfg.emit_metadata | default "0")) | jsonify | safeJS }},
+      "data-theme": "preferred_color_scheme",
+      "data-lang": {{ ($cfg.lang | default "en") | jsonify | safeJS }},
+      "data-input-position": {{ ($cfg.input_position | default "bottom") | jsonify | safeJS }},
+      "data-loading": {{ ($cfg.loading | default "lazy") | jsonify | safeJS }},
+      crossorigin: "anonymous",
+      async: "true"
+    };
+    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+    container.appendChild(s);
+    container.dataset.giscusInit = "true";
+  })();
+</script>
+{{- end }}

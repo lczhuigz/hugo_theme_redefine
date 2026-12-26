@@ -1,0 +1,23 @@
+{{- $headings := .headings -}}
+{{- $level := .level -}}
+{{- $maxDepth := .maxDepth -}}
+{{- $prefix := .prefix -}}
+{{- $numbered := .numbered -}}
+{{- range $idx, $h := $headings }}
+  {{- if le $level $maxDepth }}
+    {{- $num := cond (eq $prefix "") (printf "%d" (add $idx 1)) (printf "%s.%d" $prefix (add $idx 1)) -}}
+    <li class="nav-item nav-level-{{ $h.Level }}">
+      {{- if $h.ID }}
+      <a class="nav-link" href="#{{ $h.ID }}">
+        {{- if $numbered }}<span class="nav-number">{{ $num }}.</span> {{ end -}}
+        <span class="nav-text">{{ $h.Title | plainify }}</span>
+      </a>
+      {{- end }}
+      {{- if and $h.Headings (lt $level $maxDepth) }}
+      <ol class="nav-child">
+        {{ partial "pages/post/toc-items.html" (dict "headings" $h.Headings "level" (add $level 1) "maxDepth" $maxDepth "prefix" $num "numbered" $numbered) }}
+      </ol>
+      {{- end }}
+    </li>
+  {{- end }}
+{{- end }}

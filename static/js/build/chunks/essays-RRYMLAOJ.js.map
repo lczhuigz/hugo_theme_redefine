@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../../../assets/js/layouts/essays.js"],
+  "sourcesContent": ["export default function initEssays() {\r\n  const dateElements = document.querySelectorAll(\"[data-essay-date]\");\r\n\r\n  if (!dateElements.length) {\r\n    return;\r\n  }\r\n\r\n  dateElements.forEach((element) => {\r\n    const rawDate = element.getAttribute(\"data-date\");\r\n    const locale = config.language || \"en\";\r\n\r\n    const formattedDate = moment(rawDate).locale(locale).calendar();\r\n    element.textContent = formattedDate;\r\n  });\r\n}\r\n"],
+  "mappings": "AAAe,SAARA,GAA8B,CACnC,IAAMC,EAAe,SAAS,iBAAiB,mBAAmB,EAE7DA,EAAa,QAIlBA,EAAa,QAASC,GAAY,CAChC,IAAMC,EAAUD,EAAQ,aAAa,WAAW,EAC1CE,EAAS,OAAO,UAAY,KAE5BC,EAAgB,OAAOF,CAAO,EAAE,OAAOC,CAAM,EAAE,SAAS,EAC9DF,EAAQ,YAAcG,CACxB,CAAC,CACH",
+  "names": ["initEssays", "dateElements", "element", "rawDate", "locale", "formattedDate"]
+}

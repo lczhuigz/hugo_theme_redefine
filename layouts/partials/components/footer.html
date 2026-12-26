@@ -1,0 +1,80 @@
+{{- $mainSections := site.Params.mainsections | default (slice "posts") -}}
+{{- $allPosts := where site.RegularPages "Section" "in" $mainSections -}}
+{{- $totalWords := 0 -}}
+{{- range $allPosts -}}
+  {{- $totalWords = add $totalWords (int (partial "helpers/wordcount.html" .)) -}}
+{{- end -}}
+{{- $wordDisplay := printf "%d" $totalWords -}}
+{{- if ge $totalWords 1000 -}}
+  {{- $wordDisplay = printf "%.1fk" (div (float $totalWords) 1000.0) -}}
+{{- end -}}
+{{- $footer := site.Params.footer -}}
+{{- $counter := site.Params.global.website_counter -}}
+<footer id="site-footer" class="footer relative mt-5 h-auto w-full py-5">
+  {{- if $counter.enable }}
+  <script{{ if ne site.Params.global.single_page false }} data-swup-reload-script{{ end }} src="{{ $counter.url | default "https://vercount.one/js" }}"></script>
+  {{- end }}
+  <div class="grid grid-cols-1 items-center gap-2 px-5 py-3 text-center lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] lg:items-end lg:gap-6">
+    <div class="order-1 min-w-0 lg:col-start-2 lg:row-start-1">
+      {{- with $footer.customize }}
+      <div class="my-1">{{ . | safeHTML }}</div>
+      {{- end }}
+      <div>
+        &copy;
+        {{- with $footer.start }}
+        <span>{{ substr (printf "%v" .) 0 4 }}</span> -
+        {{- end }}
+        {{ now.Year }}&nbsp;&nbsp;{{ ($footer.icon | default `<i class="fa-regular fa-computer-classic"></i>`) | safeHTML }}&nbsp;&nbsp;<a href="{{ site.Home.RelPermalink }}">{{ site.Params.info.author | default site.Title }}</a>
+        {{- if $footer.statistics }}
+        <p class="space-x-0.5">
+          <span>{{ printf (i18n "site_posts" | default "%d posts in total") (len $allPosts) }}</span>
+          <span>{{ printf (i18n "site_wordcount" | default "%s words in total") $wordDisplay }}</span>
+        </p>
+        {{- end }}
+      </div>
+      {{- if and $footer.icp.enable $footer.icp.number }}
+      <div class="my-1">
+        <a target="_blank" rel="nofollow noopener" href="{{ $footer.icp.url | default "https://beian.miit.gov.cn" }}">{{ $footer.icp.number }}</a>
+      </div>
+      {{- end }}
+      {{- if $footer.runtime }}
+      <div role="timer" aria-live="off">
+        {{ i18n "runtime" | default "Blog up for" }} <number-flow id="runtime_days" data-number-unit="days"></number-flow> {{ i18n "days" | default "days" }} <number-flow id="runtime_hours" data-number-unit="hours"></number-flow> {{ i18n "hours" | default "hrs" }} <number-flow id="runtime_minutes" data-number-unit="minutes"></number-flow> {{ i18n "minutes" | default "Min" }} <number-flow id="runtime_seconds" data-number-unit="seconds"></number-flow> {{ i18n "seconds" | default "Sec" }}
+      </div>
+      {{- end }}
+    </div>
+
+    {{- if $counter.enable }}
+    <div class="order-2 min-w-0 lg:col-start-3 lg:row-start-1 lg:text-right flex flex-col items-center sm:items-end">
+      {{- if $counter.site_uv }}
+      <div id="busuanzi_container_site_uv" class="text-sm">
+        <span>{{ i18n "site_uv" | default "Visitors" }}</span>
+        <span id="busuanzi_value_site_uv"></span>
+      </div>
+      {{- end }}
+      {{- if $counter.site_pv }}
+      <div id="busuanzi_container_site_pv" class="text-sm">
+        <span>{{ i18n "site_pv" | default "Page views" }}</span>
+        <span id="busuanzi_value_site_pv"></span>
+      </div>
+      {{- end }}
+    </div>
+    {{- end }}
+
+    <div class="order-3 min-w-0 lg:col-start-1 lg:row-start-1 flex flex-col items-center sm:items-start">
+      <div class="text-sm font-light">{{ (printf (i18n "powered_by" | default "Powered by %s") `<a target="_blank" class="text-sm" href="https://gohugo.io">Hugo</a>`) | safeHTML }}</div>
+      <a class="text-sm flex items-center gap-1" target="_blank" rel="noopener noreferrer" href="https://github.com/EvanNotFound/hexo-theme-redefine">
+        <img src="{{ "/images/redefine-logo.svg" | relURL }}" alt="" aria-hidden="true" class="size-4">
+        <span>{{ i18n "theme" | default "Theme" }}&nbsp;Redefine</span>
+      </a>
+    </div>
+  </div>
+
+  {{- if site.Params.inject.enable }}
+  <div class="text-center">
+    {{- range site.Params.inject.footer }}
+      {{- if . }}{{ . | safeHTML }}{{ end }}
+    {{- end }}
+  </div>
+  {{- end }}
+</footer>

@@ -1,0 +1,44 @@
+{{- $toolClass := "flex size-10 shrink-0 items-center justify-center rounded-2xl border border-rd-gray-alpha-400 bg-rd-background-100 text-lg text-rd-gray-1000 shadow-rd hover:!bg-primary hover:!text-rd-primary-text sm:size-11 sm:text-xl [&_i]:!text-inherit" -}}
+{{- $autoExpand := site.Params.global.side_tools.auto_expand | default false -}}
+{{- $gearSpin := true -}}
+{{- if isset site.Params.global.side_tools "gear_rotation" }}{{ $gearSpin = site.Params.global.side_tools.gear_rotation }}{{ end -}}
+<div class="flex flex-col items-end gap-1">
+  <div class="relative">
+    <div id="side-tools-menu" data-state="{{ if $autoExpand }}open{{ else }}closed{{ end }}" aria-hidden="{{ if $autoExpand }}false{{ else }}true{{ end }}" class="invisible absolute right-0 bottom-full mb-1 flex flex-col gap-1 opacity-0 pointer-events-none transition-opacity duration-200 ease-in-out data-[state=open]:visible data-[state=open]:opacity-100 data-[state=open]:pointer-events-auto motion-reduce:transition-none">
+      <button id="theme-toggle" data-side-tool type="button" class="{{ $toolClass }}" aria-label="{{ i18n "theme" | default "Theme" }}" title="{{ i18n "theme" | default "Theme" }}">
+        <i class="fa-regular fa-moon" aria-hidden="true"></i>
+      </button>
+
+      {{- if ne site.Params.plugins.feed.enable false }}
+      <a data-side-tool class="{{ $toolClass }}" href="{{ (site.Params.plugins.feed.path | default "atom.xml") | relURL }}" target="_blank" rel="noopener noreferrer" aria-label="{{ i18n "rss_feed" | default "RSS Feed" }}" title="{{ i18n "rss_feed" | default "RSS Feed" }}">
+        <i class="fa-regular fa-rss" aria-hidden="true"></i>
+      </a>
+      {{- end }}
+
+      {{- if ne site.Params.global.scroll_progress.percentage true }}
+      <button id="scroll-top" data-side-tool type="button" class="{{ $toolClass }}" aria-label="{{ i18n "top" | default "TOP" }}" title="{{ i18n "top" | default "TOP" }}">
+        <i class="fa-regular fa-arrow-up" aria-hidden="true"></i>
+      </button>
+      {{- end }}
+
+      <button id="scroll-bottom" data-side-tool type="button" class="{{ $toolClass }}" aria-label="Bottom" title="Bottom">
+        <i class="fa-regular fa-arrow-down" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <button id="side-tools-toggle" data-side-tool type="button" class="group {{ $toolClass }}" aria-controls="side-tools-menu" aria-expanded="{{ if $autoExpand }}true{{ else }}false{{ end }}" aria-label="Tools" title="Tools">
+      <i class="fa-regular fa-cog{{ if $gearSpin }} group-hover:animate-spin group-hover:[animation-duration:2s] motion-reduce:group-hover:animate-none{{ end }}" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  {{- if eq site.Params.global.scroll_progress.percentage true }}
+  <button id="scroll-top" data-side-tool type="button" data-state="hidden" class="group {{ $toolClass }} data-[state=hidden]:hidden" aria-label="{{ i18n "top" | default "TOP" }}" title="{{ i18n "top" | default "TOP" }}">
+    <i data-scroll-arrow class="fas fa-arrow-up !hidden group-hover:!flex" aria-hidden="true"></i>
+    <number-flow data-scroll-percent class="block w-6 text-center text-base tabular-nums leading-none group-hover:!hidden"></number-flow>
+  </button>
+  {{- end }}
+
+  {{- if and site.Params.plugins.aplayer.enable (eq site.Params.plugins.aplayer.type "mini") }}
+  <div class="hidden size-10 sm:size-11 md:block" aria-hidden="true"></div>
+  {{- end }}
+</div>

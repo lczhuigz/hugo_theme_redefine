@@ -1,0 +1,178 @@
+{{- $siteTitle := site.Params.info.title | default site.Title | default "Redefine Theme" -}}
+{{- $siteSubtitle := site.Params.info.subtitle | default "" -}}
+{{- $author := site.Params.info.author | default site.Params.author | default "Redefine Team" -}}
+{{- $favicon := partial "helpers/resolve-url.html" (site.Params.defaults.favicon | default "/images/redefine-favicon.svg") -}}
+{{- $ogCfg := site.Params.global.open_graph -}}
+{{- $ogEnabled := or (eq $ogCfg true) (eq $ogCfg.enable true) -}}
+{{- $desc := .Params.excerpt | default .Description | default .Summary | default $ogCfg.description | default site.Params.description | plainify | truncate 160 -}}
+{{- $ogImage := partial "helpers/resolve-url.html" (.Params.og_image | default (partial "helpers/resolve-thumbnail.html" .) | default $ogCfg.image | default "/images/redefine-og.webp") -}}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="keywords" content="{{ with .Params.keywords }}{{ delimit . "," }}{{ else }}{{ site.Params.keywords | default "Hugo Theme Redefine" }}{{ end }}">
+  <meta name="description" content="{{ $desc }}">
+  <meta name="author" content="{{ .Params.author | default $author }}">
+
+  <!-- Completely eliminate flash of wrong theme -->
+  <script>
+    (function() {
+      const THEME_KEY = "REDEFINE-THEME-STATUS";
+      const DARK = "dark", LIGHT = "light";
+      const defaultMode = {{ (site.Params.colors.default_mode | default "light") | jsonify | safeJS }};
+      function getTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved) {
+            const { isDark } = JSON.parse(saved);
+            return isDark ? DARK : LIGHT;
+          }
+        } catch (e) {}
+        if (matchMedia("(prefers-color-scheme: dark)").matches) return DARK;
+        return defaultMode === DARK ? DARK : LIGHT;
+      }
+      function applyTheme(theme) {
+        const isDark = theme === DARK;
+        const root = document.documentElement;
+        root.classList.add(theme);
+        root.classList.remove(isDark ? LIGHT : DARK);
+        root.style.colorScheme = theme;
+      }
+      const theme = getTheme();
+      applyTheme(theme);
+      matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+        if (!localStorage.getItem(THEME_KEY)) {
+          applyTheme(matches ? DARK : LIGHT);
+        }
+      });
+      (function() {
+        const addBodyClass = () => {
+          const b = document.body;
+          if (!b) return false;
+          b.classList.add(theme + "-mode");
+          return true;
+        };
+        if (addBodyClass()) return;
+        const mo = new MutationObserver(() => {
+          if (addBodyClass()) mo.disconnect();
+        });
+        mo.observe(document.documentElement, { childList: true, subtree: true });
+      })();
+    })();
+  </script>
+
+  <!-- preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- SEO -->
+  <link rel="canonical" href="{{ .Permalink }}">
+  <meta name="robots" content="{{ .Params.robots | default "index,follow" }}">
+  <meta name="googlebot" content="index,follow">
+
+  {{- if $ogEnabled }}
+  <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+  <meta property="og:title" content="{{ if .IsHome }}{{ $siteTitle }}{{ else }}{{ .Title }} | {{ $siteTitle }}{{ end }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:site_name" content="{{ $siteTitle }}">
+  <meta property="og:description" content="{{ $desc }}">
+  <meta property="og:image" content="{{ $ogImage | absURL }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ if .IsHome }}{{ $siteTitle }}{{ else }}{{ .Title }} | {{ $siteTitle }}{{ end }}">
+  <meta name="twitter:description" content="{{ $desc }}">
+  <meta name="twitter:image" content="{{ $ogImage | absURL }}">
+  {{- end }}
+
+  {{- if site.Params.global.google_analytics.enable }}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.Params.global.google_analytics.id }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '{{ site.Params.global.google_analytics.id }}');
+  </script>
+  {{- end }}
+
+  <!-- Icons -->
+  <link rel="icon" href="{{ $favicon }}" sizes="192x192">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ $favicon }}">
+  <meta name="theme-color" content="{{ site.Params.colors.primary | default "#A31F34" }}">
+  <link rel="shortcut icon" href="{{ $favicon }}">
+
+  <!-- Feed -->
+  {{- if ne site.Params.plugins.feed.enable false }}
+  <link rel="alternate" type="application/atom+xml" title="{{ $siteTitle }}" href="{{ (site.Params.plugins.feed.path | default "atom.xml") | relURL }}">
+  {{- end }}
+
+  <!-- Title -->
+  <title>
+    {{- if .IsHome -}}
+      {{ $siteTitle }}{{ with $siteSubtitle }} - {{ . }}{{ end }}
+    {{- else if eq .Kind "taxonomy" -}}
+      {{ .Title }} | {{ $siteTitle }}
+    {{- else if eq .Kind "term" -}}
+      {{ if eq .Data.Plural "categories" }}{{ i18n "category" | default "Category" }}: {{ .Title }}{{ else }}{{ i18n "tag" | default "Tag" }}: {{ .Title }}{{ end }} | {{ $siteTitle }}
+    {{- else -}}
+      {{ .Title }} | {{ $siteTitle }}
+    {{- end -}}
+  </title>
+
+  <!-- Fonts & Core CSS -->
+  <link rel="stylesheet" href="{{ "/fonts/Chillax/chillax.css" | relURL }}">
+  {{- if site.Params.inject.enable }}
+    {{- range site.Params.inject.head }}
+      {{- if . }}{{ . | safeHTML }}{{ end }}
+    {{- end }}
+  {{- end }}
+
+  {{ partial "components/theme-styles.html" . }}
+  <link rel="stylesheet" href="{{ "/css/build/theme.css" | relURL }}">
+
+  {{- $lightThemes := slice "github" "atom-one-light" "default" -}}
+  {{- $darkThemes := slice "github-dark" "vs2015" "atom-one-dark" "a11y-dark" "agate" "monokai-sublime" "night-owl" "nord" "tokyo-night-dark" -}}
+  {{- $lightCode := site.Params.articles.code_block.highlight_theme.light | default "github" -}}
+  {{- if not (in $lightThemes $lightCode) }}{{ $lightCode = "github" }}{{ end -}}
+  {{- $darkCode := site.Params.articles.code_block.highlight_theme.dark | default "vs2015" -}}
+  {{- if not (in $darkThemes $darkCode) }}{{ $darkCode = "vs2015" }}{{ end -}}
+  <link rel="stylesheet" href="{{ printf "/css/build/plugins/code-themes/light/%s.css" $lightCode | relURL }}">
+  <link rel="stylesheet" href="{{ printf "/css/build/plugins/code-themes/dark/%s.css" $darkCode | relURL }}">
+
+  {{- $styledComments := slice "waline" "gitalk" "twikoo" "utterances" -}}
+  {{- if and site.Params.comment.enable (in $styledComments site.Params.comment.system) }}
+  <link rel="stylesheet" href="{{ printf "/css/build/plugins/comments/%s.css" site.Params.comment.system | relURL }}">
+  {{- end }}
+
+  <link rel="stylesheet" href="{{ "/fonts/GeistMono/geist-mono.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "/fonts/Geist/geist.css" | relURL }}">
+
+  {{- if and site.Params.home_banner.custom_font.enable site.Params.home_banner.custom_font.url }}
+  <link href="{{ site.Params.home_banner.custom_font.url }}" rel="stylesheet">
+  {{- end }}
+  {{- if and site.Params.articles.code_block.font.enable site.Params.articles.code_block.font.url }}
+  <link href="{{ site.Params.articles.code_block.font.url }}" rel="stylesheet">
+  {{- end }}
+  {{- if and site.Params.global.fonts.chinese.enable site.Params.global.fonts.chinese.url }}
+  <link href="{{ site.Params.global.fonts.chinese.url }}" rel="stylesheet">
+  {{- end }}
+  {{- if and site.Params.global.fonts.english.enable site.Params.global.fonts.english.url }}
+  <link href="{{ site.Params.global.fonts.english.url }}" rel="stylesheet">
+  {{- end }}
+  {{- if and site.Params.global.fonts.title.enable site.Params.global.fonts.title.url }}
+  <link href="{{ site.Params.global.fonts.title.url }}" rel="stylesheet">
+  {{- end }}
+
+  {{- if or (eq site.Params.global.preloader true) (eq site.Params.global.preloader.enable true) }}
+  <script src="{{ "/js/build/libs/anime.min.js" | relURL }}"></script>
+  {{- end }}
+
+  {{ partial "components/export-config.html" . }}
+
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="{{ "/fontawesome/fontawesome.min.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "/fontawesome/brands.min.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "/fontawesome/solid.min.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "/fontawesome/regular.min.css" | relURL }}">
+  {{- if site.Params.fontawesome.thin }}<link rel="stylesheet" href="{{ "/fontawesome/thin.min.css" | relURL }}">{{ end }}
+  {{- if site.Params.fontawesome.light }}<link rel="stylesheet" href="{{ "/fontawesome/light.min.css" | relURL }}">{{ end }}
+  {{- if site.Params.fontawesome.duotone }}<link rel="stylesheet" href="{{ "/fontawesome/duotone.min.css" | relURL }}">{{ end }}
+  {{- if site.Params.fontawesome.sharp_solid }}<link rel="stylesheet" href="{{ "/fontawesome/sharp-solid.min.css" | relURL }}">{{ end }}
+</head>

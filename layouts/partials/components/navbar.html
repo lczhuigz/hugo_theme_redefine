@@ -1,0 +1,140 @@
+{{- $isFirstHomePage := false -}}
+{{- if .IsHome -}}
+  {{- $p := .Paginator -}}
+  {{- if or (not $p) (eq $p.PageNumber 1) }}{{ $isFirstHomePage = true }}{{ end -}}
+{{- end -}}
+{{- $navbarWidth := cond (and site.Params.home_banner.enable $isFirstHomePage) "home" "pages" -}}
+{{- $siteTitle := site.Params.info.title | default site.Title | default "Redefine Theme" -}}
+{{- $logo := site.Params.defaults.logo -}}
+{{- $navLinks := site.Params.navbar.links | default (slice) -}}
+{{- $sidebarLinks := site.Params.home.sidebar.links | default (slice) -}}
+{{- $currentRel := .RelPermalink -}}
+<header id="navbar" class="navbar flex h-full w-full box-border items-center justify-center px-6 pt-0.5 font-display backdrop-blur-md [background:var(--nav-color-bg)] shadow-rd border border-rd-gray-alpha-400/30 md:px-12">
+  <div data-navbar-content data-navbar-width="{{ $navbarWidth }}" class="relative z-30 flex h-full w-full flex-row items-center justify-between transition-[max-width] duration-300 ease-out">
+    <div class="flex items-center">
+      {{- if $logo }}
+      <a data-navbar-close class="mr-3 h-8 w-8 sm:h-10 sm:w-10" href="{{ site.Home.RelPermalink }}">
+        <img src="{{ partial "helpers/resolve-url.html" $logo }}" alt="{{ $siteTitle }}" class="h-full w-full rounded-sm">
+      </a>
+      {{- end }}
+      <a data-navbar-close class="translate-y-px font-title text-xl leading-none font-medium text-rd-gray-1000 sm:text-2xl" href="{{ site.Home.RelPermalink }}">
+        {{- if .IsHome }}
+        <h1 class="m-0 text-inherit leading-inherit font-inherit">{{ $siteTitle }}</h1>
+        {{- else }}
+        {{ $siteTitle }}
+        {{- end }}
+      </a>
+    </div>
+
+    <div class="flex items-center">
+      <ul data-navbar-links class="relative hidden items-center gap-6 md:flex">
+        {{- range $navLinks }}
+          {{- $label := i18n (lower .name) | default .name -}}
+          {{- $hasSub := and .submenus (gt (len .submenus) 0) -}}
+          {{- $href := partial "helpers/resolve-url.html" (.path | default "/") -}}
+          {{- $isActive := false -}}
+          {{- if and (not $hasSub) .path -}}
+            {{- if eq .path "/" -}}
+              {{- $isActive = $.IsHome -}}
+            {{- else -}}
+              {{- $isActive = hasPrefix $currentRel (strings.TrimSuffix "/" $href) -}}
+            {{- end -}}
+          {{- end -}}
+          <li class="{{ if $hasSub }}navbar-dropdown group {{ end }}relative cursor-pointer text-base font-medium text-rd-gray-1000">
+            {{- if $hasSub }}
+            <button type="button" class="navbar-link relative block p-1 text-rd-gray-1000 [&_i]:!text-inherit">
+              {{- with .icon }}<i class="{{ . }} fa-fw"></i> {{ end -}}
+              {{ upper $label }}
+              <i class="navbar-chevron fa-solid fa-chevron-down fa-fw transition-transform duration-300"></i>
+            </button>
+            <ul class="invisible absolute left-1/2 max-h-0 w-auto -translate-x-1/2 overflow-hidden rounded-2xl bg-rd-background-100 px-2.5 text-center opacity-0 transition-all duration-200 ease-linear group-hover:visible group-hover:max-h-96 group-hover:border group-hover:border-rd-gray-alpha-400 group-hover:p-2.5 group-hover:opacity-100 group-focus-within:visible group-focus-within:max-h-96 group-focus-within:border group-focus-within:border-rd-gray-alpha-400 group-focus-within:p-2.5 group-focus-within:opacity-100">
+              {{- range .submenus }}
+              {{- $subUrl := partial "helpers/resolve-url.html" (.url | default .path) -}}
+              {{- $subLabel := i18n (lower .name) | default .name -}}
+              <li>
+                <a class="block whitespace-nowrap rounded-lg px-4 py-1 text-center text-base text-rd-gray-1000 transition-all duration-200 hover:bg-rd-gray-100 hover:text-primary" href="{{ $subUrl }}"{{ if or (hasPrefix $subUrl "http://") (hasPrefix $subUrl "https://") }} target="_blank" rel="noopener noreferrer"{{ end }}>
+                  {{ upper $subLabel }}
+                </a>
+              </li>
+              {{- end }}
+            </ul>
+            {{- else }}
+            <a class="navbar-link relative block p-1 text-rd-gray-1000 [&_i]:!text-inherit" href="{{ $href }}"{{ if or (hasPrefix $href "http://") (hasPrefix $href "https://") }} target="_blank" rel="noopener noreferrer"{{ end }}{{ if $isActive }} aria-current="page"{{ end }}>
+              {{- with .icon }}<i class="{{ . }} fa-fw"></i> {{ end -}}
+              {{ upper $label }}
+            </a>
+            {{- end }}
+          </li>
+        {{- end }}
+        {{- if ne site.Params.navbar.search.enable false }}
+        <li class="ml-6">
+          <button type="button" data-search-trigger aria-label="{{ i18n "search" | default "Search" }}" title="{{ i18n "search" | default "Search" }}" class="flex h-8 w-8 items-center justify-center text-2xl text-rd-gray-1000 hover:text-primary [&_i]:!text-inherit">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          </button>
+        </li>
+        {{- end }}
+      </ul>
+
+      <div class="flex items-center justify-between md:hidden">
+        {{- if ne site.Params.navbar.search.enable false }}
+        <button type="button" data-search-trigger aria-label="{{ i18n "search" | default "Search" }}" title="{{ i18n "search" | default "Search" }}" class="relative ml-3 flex h-5 w-5 items-center justify-center text-lg text-rd-gray-1000 first:ml-0 [&_i]:!text-inherit">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        </button>
+        {{- end }}
+        <button id="navbar-toggle" type="button" aria-controls="navbar-drawer" aria-expanded="false" aria-label="Navigation" title="Navigation" class="relative ml-3 flex h-5 w-5 items-center justify-center text-rd-gray-1000 first:ml-0">
+          <span class="navbar-toggle-line" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <nav id="navbar-drawer" data-state="closed" aria-hidden="true" aria-label="Navigation" class="absolute top-0 left-0 z-20 flex h-dvh w-full origin-top translate-x-full flex-col justify-between overflow-y-auto bg-rd-background-100 pt-[var(--navbar-height)] pb-5 transition-transform duration-300 ease-in-out data-[state=open]:translate-x-0">
+    <ul class="flex flex-col items-start justify-center px-4">
+      {{- range $idx, $link := $navLinks }}
+        {{- $label := i18n (lower $link.name) | default $link.name -}}
+        {{- $hasSub := and $link.submenus (gt (len $link.submenus) 0) -}}
+        {{- $submenuId := printf "navbar-submenu-%d" $idx -}}
+        {{- $href := partial "helpers/resolve-url.html" ($link.path | default "/") -}}
+        <li class="my-1.5 flex w-full flex-col text-base">
+          {{- if $hasSub }}
+          <button type="button" data-navbar-submenu aria-controls="{{ $submenuId }}" aria-expanded="false" class="group flex w-full flex-row items-center justify-between gap-1 border-b border-rd-gray-alpha-400 px-2 py-1.5 text-2xl font-semibold text-rd-gray-1000 hover:border-primary hover:!text-primary active:!text-primary [&_i]:!text-inherit">
+            <span>{{ upper $label }}</span>
+            <i class="fa-solid fa-chevron-right fa-sm fa-fw transition-transform group-aria-expanded:rotate-90" aria-hidden="true"></i>
+          </button>
+          <div id="{{ $submenuId }}" class="flex-col items-start px-2 py-2" hidden>
+            {{- range $link.submenus }}
+            {{- $subUrl := partial "helpers/resolve-url.html" (.url | default .path) -}}
+            {{- $subLabel := i18n (lower .name) | default .name -}}
+            <div class="flex flex-col items-start justify-center rounded-3xl text-base hover:underline hover:underline-offset-1 active:underline">
+              <a data-navbar-close class="text-xl text-rd-gray-900" href="{{ $subUrl }}">{{ upper $subLabel }}</a>
+            </div>
+            {{- end }}
+          </div>
+          {{- else }}
+          <a data-navbar-close class="flex w-full flex-row items-center justify-between gap-1 border-b border-rd-gray-alpha-400 px-2 py-1.5 text-2xl font-semibold text-rd-gray-1000 hover:border-primary hover:!text-primary active:!text-primary [&_i]:!text-inherit" href="{{ $href }}">
+            <span>{{ upper $label }}</span>
+            {{- with $link.icon }}<i class="{{ . }} fa-sm fa-fw" aria-hidden="true"></i>{{ end }}
+          </a>
+          {{- end }}
+        </li>
+      {{- end }}
+
+      {{- if ne site.Params.home.sidebar.show_on_mobile false }}
+        {{- range $sidebarLinks }}
+          {{- $label := i18n (lower .name) | default .name -}}
+          {{- $href := partial "helpers/resolve-url.html" (.path | default "/") -}}
+          <li class="my-1.5 flex w-full flex-col text-base">
+            <a data-navbar-close class="flex w-full flex-row items-center justify-between gap-1 border-b border-rd-gray-alpha-400 px-2 py-1.5 text-2xl font-semibold text-rd-gray-1000 hover:border-primary hover:!text-primary active:!text-primary [&_i]:!text-inherit" href="{{ $href }}">
+              <span>{{ $label }}</span>
+              {{- with .icon }}<i class="{{ . }} fa-sm fa-fw" aria-hidden="true"></i>{{ end }}
+            </a>
+          </li>
+        {{- end }}
+      {{- end }}
+    </ul>
+
+    {{ partial "components/statistics.html" . }}
+  </nav>
+
+  <button id="navbar-mask" type="button" data-state="closed" aria-hidden="true" aria-label="Close navigation" tabindex="-1" class="pointer-events-none invisible absolute top-0 z-10 h-dvh w-full bg-black/40 opacity-0 transition-opacity duration-300 ease-in-out data-[state=open]:pointer-events-auto data-[state=open]:visible data-[state=open]:opacity-100"></button>
+</header>

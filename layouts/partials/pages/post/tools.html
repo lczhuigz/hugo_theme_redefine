@@ -1,0 +1,17 @@
+{{- $postToolClass := "mb-1 size-10 cursor-pointer items-center justify-center rounded-2xl border border-rd-gray-alpha-400 bg-rd-background-100 text-lg text-rd-gray-1000 shadow-rd last:mb-0 hover:bg-primary hover:text-rd-primary-text sm:size-11 sm:text-xl [&_i]:!text-inherit" -}}
+{{- $commentsEnabled := and site.Params.comment.enable site.Params.comment.system (ne .Params.comment false) -}}
+<aside class="fixed top-[calc(var(--current-navbar-height)+2.5rem)] right-10 z-30 hidden transition-[top] duration-200 ease-in-out sm:block">
+  <div>
+    {{- if site.Params.articles.toc.enable }}
+    <button id="toc-toggle" type="button" hidden aria-controls="article-toc" aria-expanded="false" aria-label="{{ i18n "toc" | default "On this page" }}" title="{{ i18n "toc" | default "On this page" }}" class="hidden {{ $postToolClass }} lg:!flex">
+      <i class="fa-regular fa-outdent" aria-hidden="true"></i>
+    </button>
+    {{- end }}
+
+    {{- if $commentsEnabled }}
+    <button id="comment-jump" type="button" aria-controls="comments" aria-label="{{ i18n "comments" | default "Comments" }}" title="{{ i18n "comments" | default "Comments" }}" class="flex {{ $postToolClass }}">
+      <i class="fa-regular fa-comments" aria-hidden="true"></i>
+    </button>
+    {{- end }}
+  </div>
+</aside>

@@ -1,0 +1,25 @@
+{{- define "main" -}}
+  {{- $kind := "page" -}}
+  {{- $mainSections := site.Params.mainsections | default (slice "posts") -}}
+  {{- $tmpl := .Params.template | default .Type -}}
+  {{- if in $mainSections .Section -}}
+    {{- $kind = "post" -}}
+  {{- else if eq $tmpl "archives" -}}
+    {{- $kind = "archive" -}}
+  {{- else if eq $tmpl "archive" -}}
+    {{- $kind = "archive" -}}
+  {{- else if eq $tmpl "categories" -}}
+    {{- $kind = "categories" -}}
+  {{- else if eq $tmpl "tags" -}}
+    {{- $kind = "tags" -}}
+  {{- else if eq $tmpl "bookmarks" -}}
+    {{- $kind = "bookmarks" -}}
+  {{- else if in (slice "essays" "shuoshuo") $tmpl -}}
+    {{- $kind = "essays" -}}
+  {{- else if in (slice "friends" "links") $tmpl -}}
+    {{- $kind = "friends" -}}
+  {{- else if in (slice "masonry" "gallery" "photos") $tmpl -}}
+    {{- $kind = "masonry" -}}
+  {{- end -}}
+  {{- partial "pages/router.html" (dict "page" . "pageKind" $kind) -}}
+{{- end -}}

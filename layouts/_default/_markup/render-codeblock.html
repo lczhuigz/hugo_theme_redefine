@@ -1,0 +1,19 @@
+{{- $lang := .Type | default "plain" -}}
+{{- $label := cond (eq $lang "plain") "Code" (strings.FirstUpper $lang) -}}
+{{- $opts := dict "lineNos" "table" "noClasses" false "tabWidth" 4 -}}
+{{- $highlighted := transform.Highlight .Inner $lang $opts -}}
+{{- /* Adapt Hugo Chroma table markup to Redefine code-container / figure.highlight structure */ -}}
+{{- $inner := $highlighted -}}
+{{- $inner = replaceRE `^<div class="highlight">` "" $inner -}}
+{{- $inner = replaceRE `</div>\s*$` "" $inner -}}
+{{- /* First lntd = gutter, second lntd = code */ -}}
+{{- $parts := split $inner `<td class="lntd">` -}}
+{{- if ge (len $parts) 3 -}}
+  {{- $before := index $parts 0 -}}
+  {{- $gutter := index $parts 1 -}}
+  {{- $code := delimit (after 2 $parts) `<td class="lntd">` -}}
+  {{- $inner = printf "%s<td class=\"gutter\">%s<td class=\"code\">%s" $before $gutter $code -}}
+{{- end -}}
+<div class="code-container" data-rel="{{ $label }}">
+  <figure class="iseeu highlight {{ $lang }}">{{ $inner | safeHTML }}</figure>
+</div>

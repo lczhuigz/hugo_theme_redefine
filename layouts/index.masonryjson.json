@@ -1,0 +1,20 @@
+{{- $entries := hugo.Data.masonry | default hugo.Data.gallery | default hugo.Data.photos | default (slice) -}}
+{{- $items := slice -}}
+{{- range $entries -}}
+  {{- if reflect.IsMap . -}}
+    {{- $img := .image | default "" -}}
+    {{- if $img -}}
+      {{- $resolved := partial "helpers/resolve-url.html" $img -}}
+      {{- $item := dict
+        "image" $resolved
+        "title" (.title | default "")
+        "description" (.description | default "")
+        "exif" (cond (eq .exif true) true false)
+      -}}
+      {{- with .width }}{{ $item = merge $item (dict "width" .) }}{{ end -}}
+      {{- with .height }}{{ $item = merge $item (dict "height" .) }}{{ end -}}
+      {{- $items = $items | append $item -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $items | jsonify -}}

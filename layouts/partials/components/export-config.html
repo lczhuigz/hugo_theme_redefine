@@ -1,0 +1,82 @@
+{{- $root := site.Home.RelPermalink -}}
+{{- $lang := site.Language.Lang | default "en" -}}
+{{- $langData := index hugo.Data.redefine_lang $lang -}}
+{{- if not $langData -}}
+  {{- if strings.HasPrefix (lower $lang) "zh-tw" -}}
+    {{- $langData = index hugo.Data.redefine_lang "zh-TW" -}}
+  {{- else if strings.HasPrefix (lower $lang) "zh" -}}
+    {{- $langData = index hugo.Data.redefine_lang "zh-CN" -}}
+  {{- else -}}
+    {{- $langData = index hugo.Data.redefine_lang "en" -}}
+  {{- end -}}
+{{- end -}}
+{{- $agoData := dict -}}
+{{- if $langData }}{{- $agoData = index $langData "ago" | default (dict) -}}{{- end -}}
+{{- $searchEnabled := site.Params.navbar.search.enable -}}
+{{- $searchPath := cond (eq $searchEnabled false) "" "search.json" -}}
+{{- $hexoCfg := dict
+  "hostname" (site.BaseURL | replaceRE `^https?://([^/]+).*$` `$1`)
+  "root" $root
+  "language" $lang
+  "path" $searchPath
+-}}
+{{- $subtitleRaw := site.Params.home_banner.subtitle | default (dict) -}}
+{{- $subText := $subtitleRaw.text | default (slice) -}}
+{{- if not (reflect.IsSlice $subText) -}}
+  {{- if $subText }}{{ $subText = slice $subText }}{{ else }}{{ $subText = slice }}{{ end -}}
+{{- end -}}
+{{- $subtitle := dict
+  "text" $subText
+  "hitokoto" ($subtitleRaw.hitokoto | default (dict "enable" false))
+  "typing_speed" ($subtitleRaw.typing_speed | default 100)
+  "backing_speed" ($subtitleRaw.backing_speed | default 80)
+  "starting_delay" ($subtitleRaw.starting_delay | default 500)
+  "backing_delay" ($subtitleRaw.backing_delay | default 1500)
+  "loop" ($subtitleRaw.loop | default true)
+  "smart_backspace" ($subtitleRaw.smart_backspace | default true)
+-}}
+{{- $banner := merge (site.Params.home_banner | default (dict)) (dict "subtitle" $subtitle) -}}
+{{- $mermaidCfg := site.Params.plugins.mermaid | default (dict) -}}
+{{- $mermaidTheme := dict
+  "light" ($mermaidCfg.theme.light | default "default")
+  "dark" ($mermaidCfg.theme.dark | default "dark")
+-}}
+{{- $plugins := merge (site.Params.plugins | default (dict)) (dict
+  "mermaid" (merge $mermaidCfg (dict "theme" $mermaidTheme))
+) -}}
+{{- /* Resolve local audio URLs and lrc paths */ -}}
+{{- if $plugins.aplayer.audios -}}
+  {{- $resolvedAudios := slice -}}
+  {{- range $plugins.aplayer.audios -}}
+    {{- $a := . -}}
+    {{- $a = merge $a (dict "url" (partial "helpers/resolve-url.html" .url)) -}}
+    {{- if .lrc }}{{- $a = merge $a (dict "lrc" (partial "helpers/resolve-url.html" .lrc)) -}}{{- end -}}
+    {{- if .cover }}{{- $a = merge $a (dict "cover" (partial "helpers/resolve-url.html" .cover)) -}}{{- end -}}
+    {{- $resolvedAudios = $resolvedAudios | append $a -}}
+  {{- end -}}
+  {{- $plugins = merge $plugins (dict "aplayer" (merge $plugins.aplayer (dict "audios" $resolvedAudios))) -}}
+{{- end -}}
+{{- $bookmarks := hugo.Data.bookmarks | default (slice) -}}
+{{- $themeCfg := dict
+  "articles" (site.Params.articles | default (dict))
+  "colors" (site.Params.colors | default (dict))
+  "global" (site.Params.global | default (dict))
+  "home_banner" $banner
+  "plugins" $plugins
+  "mermaid" (dict "style" $mermaidTheme)
+  "version" "1.0.0"
+  "navbar" (site.Params.navbar | default (dict))
+  "page_templates" (site.Params.page_templates | default (dict))
+  "home" (site.Params.home | default (dict))
+  "footer" (site.Params.footer | default (dict))
+  "footerStart" (site.Params.footer.start | default "")
+  "bookmarks" $bookmarks
+-}}
+{{- $dataCfg := dict "masonry" (cond (gt (len (hugo.Data.masonry | default (slice))) 0) true false) -}}
+<script id="hexo-configurations">
+  window.config = {{ $hexoCfg | jsonify | safeJS }};
+  window.theme = {{ $themeCfg | jsonify | safeJS }};
+  window.lang_ago = {{ $agoData | jsonify | safeJS }};
+  window.i18n = {{ ($langData | default (dict)) | jsonify | safeJS }};
+  window.data = {{ $dataCfg | jsonify | safeJS }};
+</script>

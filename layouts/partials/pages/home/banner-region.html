@@ -1,0 +1,13 @@
+{{- $isFirstPage := true -}}
+{{- with .Paginator -}}
+  {{- if gt .PageNumber 1 }}{{ $isFirstPage = false }}{{ end -}}
+{{- end -}}
+{{- if and site.Params.home_banner.enable $isFirstPage }}
+<div data-home-banner="{{ if eq site.Params.home_banner.style "fixed" }}fixed{{ else }}static{{ end }}">
+  {{ partial "pages/home/home-banner.html" . }}
+</div>
+{{- else if and site.Params.home_banner.enable (not $isFirstPage) (eq site.Params.home_banner.style "fixed") }}
+<div data-home-banner="fixed">
+  {{ partial "pages/home/home-banner-image.html" (dict "fixed" true "blurred" true) }}
+</div>
+{{- end }}

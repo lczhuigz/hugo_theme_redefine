@@ -1,0 +1,35 @@
+{{- $cfg := site.Params.comment.config.gitalk -}}
+{{- if and $cfg.clientid $cfg.clientsecret $cfg.owner $cfg.repo }}
+<div id="gitalk-container"></div>
+<script{{ if ne site.Params.global.single_page false }} data-swup-reload-script{{ end }} src="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js"></script>
+<script{{ if ne site.Params.global.single_page false }} data-swup-reload-script{{ end }}>
+  (function() {
+    const startPath = location.pathname;
+    const startTime = Date.now();
+    const runGitalk = () => {
+      if (location.pathname !== startPath) return;
+      const container = document.getElementById('gitalk-container');
+      if (!container || typeof Gitalk === 'undefined') {
+        if (Date.now() - startTime < 5000) setTimeout(runGitalk, 200);
+        return;
+      }
+      container.innerHTML = '';
+      let pageKey = decodeURI(location.pathname);
+      if (pageKey.length > 50) pageKey = pageKey.substring(0, 47) + '...';
+      try {
+        new Gitalk({
+          clientID: {{ $cfg.clientid | jsonify | safeJS }},
+          clientSecret: {{ $cfg.clientsecret | jsonify | safeJS }},
+          repo: {{ $cfg.repo | jsonify | safeJS }},
+          owner: {{ $cfg.owner | jsonify | safeJS }},
+          admin: [{{ $cfg.owner | jsonify | safeJS }}],
+          id: pageKey,
+          language: {{ site.Language.Lang | default "en" | jsonify | safeJS }},
+          proxy: {{ ($cfg.proxy | default "https://github.com/login/oauth/access_token") | jsonify | safeJS }}
+        }).render(container);
+      } catch (e) { window.Gitalk = null; }
+    };
+    runGitalk();
+  })();
+</script>
+{{- end }}

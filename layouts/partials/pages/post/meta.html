@@ -1,0 +1,12 @@
+{{- $dateFmt := site.Params.dateformat | default "2006-01-02" -}}
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-rd-gray-900 [&_a]:text-rd-gray-900 [&_a:hover]:text-primary">
+  <span>
+    <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format $dateFmt }}</time>
+  </span>
+  {{- if and .Lastmod (ne (.Lastmod.Format $dateFmt) (.Date.Format $dateFmt)) }}
+  <span>
+    <span>{{ i18n "update_time" | default "Updated" }}</span>
+    <time datetime="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Lastmod.Format $dateFmt }}</time>
+  </span>
+  {{- end }}
+</div>

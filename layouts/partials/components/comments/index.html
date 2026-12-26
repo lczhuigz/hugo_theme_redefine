@@ -1,0 +1,13 @@
+{{- $sys := site.Params.comment.system | default "" -}}
+<section id="comments" class="comments mt-10 w-full" aria-labelledby="comments-title">
+  <h2 id="comments-title" class="my-1.5 w-full text-xl font-bold md:my-2.5 md:text-3xl">{{ i18n "comments" | default "Comments" }}</h2>
+  {{- if and site.Params.comment.enable $sys }}
+    {{- if eq $sys "waline" }}{{ partial "components/comments/waline.html" . }}
+    {{- else if eq $sys "gitalk" }}{{ partial "components/comments/gitalk.html" . }}
+    {{- else if eq $sys "twikoo" }}{{ partial "components/comments/twikoo.html" . }}
+    {{- else if eq $sys "giscus" }}{{ partial "components/comments/giscus.html" . }}
+    {{- else if eq $sys "artalk" }}{{ partial "components/comments/artalk.html" . }}
+    {{- else if eq $sys "utterances" }}{{ partial "components/comments/utterances.html" . }}
+    {{- end }}
+  {{- end }}
+</section>

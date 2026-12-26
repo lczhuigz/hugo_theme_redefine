@@ -1,0 +1,47 @@
+{{- $colors := site.Params.colors -}}
+{{- $global := site.Params.global -}}
+{{- $banner := site.Params.home_banner -}}
+{{- $navbar := site.Params.navbar -}}
+{{- $articleStyle := site.Params.articles.style -}}
+{{- $codeFont := site.Params.articles.code_block.font -}}
+{{- $primary := $colors.primary | default "#A31F34" -}}
+{{- $contentWidth := $global.content_max_width | default "1000px" -}}
+{{- /* Compute content-with-toc width = 1.2 * contentWidth */ -}}
+{{- $cwNum := float (replaceRE `[^0-9.-]` "" $contentWidth) -}}
+{{- $cwUnit := replaceRE `[0-9.-]` "" $contentWidth -}}
+{{- if not $cwUnit }}{{ $cwUnit = "px" }}{{ end -}}
+{{- $cwWithToc := printf "%.0f%s" (mul $cwNum 1.2) $cwUnit -}}
+{{- /* Contrast-aware primary text color */ -}}
+{{- $primaryText := "#fff" -}}
+{{- /* Navbar gradient alpha */ -}}
+{{- $navLeft := $navbar.color.left | default "#f78736" -}}
+{{- $navRight := $navbar.color.right | default "#367df7" -}}
+{{- $navAlphaRaw := printf "%v" ($navbar.color.transparency | default "35") -}}
+{{- $navAlphaHex := $navAlphaRaw -}}
+{{- if eq (len $navAlphaHex) 1 }}{{ $navAlphaHex = printf "0%s" $navAlphaHex }}{{ end -}}
+{{- $navAlpha := div (float (int (printf "0x%s" $navAlphaHex))) 2.55 -}}
+{{- $navLeftClean := strings.TrimPrefix "#" $navLeft -}}
+{{- $navRightClean := strings.TrimPrefix "#" $navRight -}}
+{{- $navColor1 := "rgb(247 135 54 / 20.8%)" -}}
+{{- $navColor2 := "rgb(54 125 247 / 20.8%)" -}}
+{{- if eq (len $navLeftClean) 6 -}}
+  {{- $r := int (printf "0x%s" (substr $navLeftClean 0 2)) -}}
+  {{- $g := int (printf "0x%s" (substr $navLeftClean 2 2)) -}}
+  {{- $b := int (printf "0x%s" (substr $navLeftClean 4 2)) -}}
+  {{- $navColor1 = printf "rgb(%d %d %d / %.1f%%)" $r $g $b $navAlpha -}}
+{{- end -}}
+{{- if eq (len $navRightClean) 6 -}}
+  {{- $r := int (printf "0x%s" (substr $navRightClean 0 2)) -}}
+  {{- $g := int (printf "0x%s" (substr $navRightClean 2 2)) -}}
+  {{- $b := int (printf "0x%s" (substr $navRightClean 4 2)) -}}
+  {{- $navColor2 = printf "rgb(%d %d %d / %.1f%%)" $r $g $b $navAlpha -}}
+{{- end -}}
+{{- $spacingPreset := $articleStyle.heading_spacing | default "default" -}}
+{{- $hDefaults := slice "3.2rem" "2.4rem" "1.9rem" "1.6rem" "1.4rem" "1.3rem" -}}
+{{- if eq $spacingPreset "compact" -}}
+  {{- $hDefaults = slice "2.4rem" "1.8rem" "1.5rem" "1.25rem" "1.05rem" "0.95rem" -}}
+{{- else if eq $spacingPreset "spacious" -}}
+  {{- $hDefaults = slice "4rem" "3rem" "2.4rem" "2rem" "1.75rem" "1.5rem" -}}
+{{- end -}}
+{{- $ht := $articleStyle.headings_top_spacing -}}
+<style id="redefine-theme-vars">:root{--primary-color:{{ $primary | safeCSS }};--rd-primary-text:{{ $primaryText | safeCSS }};--selection-color:color-mix(in srgb, {{ $primary | safeCSS }} 90%, #ffffff 10%);--content-max-width:{{ $contentWidth | safeCSS }};--content-with-toc-max-width:{{ $cwWithToc | safeCSS }};--navbar-width-home:{{ ($navbar.width.home | default "1200px") | safeCSS }};--navbar-width-pages:{{ ($navbar.width.pages | default "1000px") | safeCSS }};--toc-width:{{ ($global.sidebar_width | default "210px") | safeCSS }};--article-font-size:{{ ($articleStyle.font_size | default "16px") | safeCSS }};--article-line-height:{{ $articleStyle.line_height | default 1.5 }};--image-radius:{{ ($articleStyle.image_border_radius | default "14px") | safeCSS }};--image-alignment:{{ ($articleStyle.image_alignment | default "center") | safeCSS }};--home-title-size:{{ ($banner.text_style.title_size | default "2.8rem") | safeCSS }};--home-subtitle-size:{{ ($banner.text_style.subtitle_size | default "1.5rem") | safeCSS }};--home-line-height:{{ $banner.text_style.line_height | default 1.2 }};--nav-color-1:{{ $navColor1 | safeCSS }};--nav-color-2:{{ $navColor2 | safeCSS }};--heading-h1-margin:{{ ($ht.h1 | default (index $hDefaults 0)) | safeCSS }};--heading-h2-margin:{{ ($ht.h2 | default (index $hDefaults 1)) | safeCSS }};--heading-h3-margin:{{ ($ht.h3 | default (index $hDefaults 2)) | safeCSS }};--heading-h4-margin:{{ ($ht.h4 | default (index $hDefaults 3)) | safeCSS }};--heading-h5-margin:{{ ($ht.h5 | default (index $hDefaults 4)) | safeCSS }};--heading-h6-margin:{{ ($ht.h6 | default (index $hDefaults 5)) | safeCSS }}{{- if and $global.fonts.english.enable $global.fonts.english.family }};--font-english:{{ $global.fonts.english.family | safeCSS }}{{ end }}{{- if and $global.fonts.chinese.enable $global.fonts.chinese.family }};--font-chinese:{{ $global.fonts.chinese.family | safeCSS }}{{ end }}{{- if and $global.fonts.title.enable $global.fonts.title.family }};--font-title:{{ $global.fonts.title.family | safeCSS }}{{ end }}{{- if and $codeFont.enable $codeFont.family }};--code-font:{{ $codeFont.family | safeCSS }}{{ end }}{{- if and $banner.custom_font.enable $banner.custom_font.family }};--font-home:{{ $banner.custom_font.family | safeCSS }}, sans-serif{{ end }}}.light{--home-banner-text-color:{{ ($banner.text_color.light | default "#fff") | safeCSS }}}.dark{--home-banner-text-color:{{ ($banner.text_color.dark | default "#d1d1b6") | safeCSS }}}</style>

@@ -1,0 +1,15 @@
+{{- $entries := hugo.Data.masonry | default hugo.Data.gallery | default hugo.Data.photos | default (slice) -}}
+{{- $hasExif := false -}}
+{{- range $entries }}{{- if eq .exif true }}{{ $hasExif = true }}{{ end -}}{{- end -}}
+<div class="py-8 sm:py-0">
+  {{ partial "components/page-title.html" (dict "title" .Title "showBorder" true) }}
+  <div id="masonry-container" class="relative block min-h-screen opacity-100" data-masonry-data-url="{{ "/masonry/data.json" | relURL }}" aria-busy="false"></div>
+  <div id="masonry-loadmore" class="my-5 mb-2.5 flex min-h-7 items-center justify-center gap-2.5 text-sm text-rd-gray-1000" aria-live="polite" hidden>
+    <span class="size-5 animate-spin rounded-full border-2 border-rd-gray-alpha-400 border-t-primary" aria-hidden="true"></span>
+    <span class="sr-only">{{ i18n "masonry_loading" | default "Loading photos..." }}</span>
+  </div>
+  <div id="masonry-sentinel" class="h-px w-full" aria-hidden="true"></div>
+</div>
+{{- if $hasExif }}
+<script src="{{ "/js/build/libs/exif-reader.js" | relURL }}" data-swup-reload-script></script>
+{{- end }}

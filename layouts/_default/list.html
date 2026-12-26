@@ -1,0 +1,17 @@
+{{- define "main" -}}
+  {{- $kind := "archive" -}}
+  {{- if eq .Kind "taxonomy" -}}
+    {{- if eq .Data.Plural "categories" -}}
+      {{- $kind = "categories" -}}
+    {{- else if eq .Data.Plural "tags" -}}
+      {{- $kind = "tags" -}}
+    {{- end -}}
+  {{- else if eq .Kind "term" -}}
+    {{- if eq .Data.Plural "categories" -}}
+      {{- $kind = "category" -}}
+    {{- else if eq .Data.Plural "tags" -}}
+      {{- $kind = "tag" -}}
+    {{- end -}}
+  {{- end -}}
+  {{- partial "pages/router.html" (dict "page" . "pageKind" $kind) -}}
+{{- end -}}

@@ -1,0 +1,17 @@
+{{- $tocCfg := site.Params.articles.toc -}}
+{{- $maxLen := 40 -}}
+{{- if isset $tocCfg "title_max_length" }}{{ $maxLen = int $tocCfg.title_max_length }}{{ end -}}
+{{- $showTitle := and .Title (le (len (split .Title "")) $maxLen) -}}
+{{- $maxDepth := int ($tocCfg.max_depth | default 3) -}}
+{{- $headings := .Fragments.Headings -}}
+<div class="relative box-border w-full">
+  <div class="mb-1 text-xs font-medium text-rd-gray-1000">{{ i18n "toc" | default "On this page" }}</div>
+  {{- if $showTitle }}
+  <div class="mb-2.5 text-lg leading-normal font-bold whitespace-normal text-rd-gray-1000">{{ .Title }}</div>
+  {{- end }}
+  {{- if gt (len $headings) 0 }}
+  <ol class="nav">
+    {{ partial "pages/post/toc-items.html" (dict "headings" $headings "level" 1 "maxDepth" $maxDepth "prefix" "" "numbered" ($tocCfg.number | default false)) }}
+  </ol>
+  {{- end }}
+</div>

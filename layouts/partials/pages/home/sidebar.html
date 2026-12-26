@@ -1,0 +1,52 @@
+{{- $sidebar := site.Params.home.sidebar -}}
+{{- $sidebarLinks := $sidebar.links | default (slice) -}}
+{{- $announcement := $sidebar.announcement | default "" -}}
+{{- $hasMenu := or (gt (len $sidebarLinks) 0) (ne $announcement "") -}}
+{{- $infoFirst := eq ($sidebar.first_item | default "info") "info" -}}
+{{- $posClass := cond (eq ($sidebar.position | default "right") "right") "order-last" "order-first" -}}
+{{- $mainSections := site.Params.mainsections | default (slice "posts") -}}
+{{- $postCount := len (where site.RegularPages "Section" "in" $mainSections) -}}
+{{- $siteTitle := site.Params.info.title | default site.Title -}}
+{{- $author := site.Params.info.author | default site.Title -}}
+{{- $avatar := partial "helpers/resolve-url.html" (site.Params.defaults.avatar | default "/images/redefine-avatar.svg") -}}
+<aside class="{{ $posClass }} hidden w-60 shrink-0 self-stretch md:block">
+  <div class="sticky top-[calc(var(--current-navbar-height)_+_1rem)] flex flex-col gap-6">
+    <div data-sidebar-panel class="{{ if $infoFirst }}order-first{{ else }}order-last{{ end }} rounded-2xl border border-rd-gray-alpha-400 bg-rd-background-100 p-4">
+      <div class="flex justify-center">
+        <img src="{{ $avatar }}" alt="{{ $author }}" class="h-20 w-20 rounded-2xl border border-rd-gray-alpha-400 p-px object-cover">
+      </div>
+      <div class="my-2.5 flex flex-col justify-center">
+        <div class="text-center text-xl font-semibold text-rd-gray-1000">{{ $author }}</div>
+        {{- if site.Params.articles.author_label.enable }}
+        <div class="text-center text-xs text-rd-gray-900">{{ partial "helpers/author-label.html" (dict "count" $postCount "auto" site.Params.articles.author_label.auto "list" site.Params.articles.author_label.list) }}</div>
+        {{- end }}
+      </div>
+      {{ partial "components/statistics.html" . }}
+    </div>
+
+    {{- if $hasMenu }}
+    <nav data-sidebar-panel aria-label="{{ $siteTitle }}" class="{{ if $infoFirst }}order-last{{ else }}order-first{{ end }} overflow-hidden rounded-2xl border border-rd-gray-alpha-400 bg-rd-background-100">
+      <div data-sidebar-header class="border-b border-rd-gray-alpha-400 bg-rd-gray-100 px-6 py-4 flex flex-col">
+        <div class="text-left font-title text-xl font-medium text-rd-gray-1000">{{ $siteTitle }}</div>
+        {{- if $announcement }}
+        <div class="text-left text-sm text-rd-gray-900">{{ $announcement | safeHTML }}</div>
+        {{- end }}
+      </div>
+
+      {{- if gt (len $sidebarLinks) 0 }}
+      <ul class="flex flex-col p-2">
+        {{- range $sidebarLinks }}
+        {{- $href := partial "helpers/resolve-url.html" (.path | default "/") -}}
+        <li>
+          <a data-sidebar-link class="flex w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-rd-gray-1000 hover:bg-rd-gray-200/30 hover:text-primary font-display text-sm font-medium" href="{{ $href }}"{{ if or (hasPrefix $href "http://") (hasPrefix $href "https://") }} target="_blank" rel="noopener noreferrer"{{ end }}>
+            {{- with .icon }}<i class="{{ . }} w-5 text-center text-base" aria-hidden="true"></i>{{ end }}
+            <span>{{ i18n (lower .name) | default .name }}</span>
+          </a>
+        </li>
+        {{- end }}
+      </ul>
+      {{- end }}
+    </nav>
+    {{- end }}
+  </div>
+</aside>

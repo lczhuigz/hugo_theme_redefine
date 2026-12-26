@@ -1,0 +1,16 @@
+{{- $wc := int (partial "helpers/wordcount.html" .) -}}
+{{- $min2read := int (partial "helpers/reading-time.html" .) -}}
+{{- $showRead := and site.Params.articles.word_count.enable site.Params.articles.word_count.min2read (gt $min2read 0) -}}
+{{- $showCount := and site.Params.articles.word_count.enable site.Params.articles.word_count.count (gt $wc 0) -}}
+<div class="shrink-0 text-right text-sm text-rd-gray-900 leading-tight lowercase">
+  {{- if and $showRead $showCount }}
+  <div class="group grid">
+    <span class="col-start-1 row-start-1 transition-opacity duration-300 group-hover:opacity-0">{{ $min2read }} {{ i18n "read_time" | default "min read" }}</span>
+    <span class="col-start-1 row-start-1 opacity-0 transition-opacity duration-300 group-hover:opacity-100">{{ $wc }} {{ i18n "wordcount" | default "words" }}</span>
+  </div>
+  {{- else if $showRead }}
+  <div>{{ $min2read }} {{ i18n "read_time" | default "min read" }}</div>
+  {{- else if $showCount }}
+  <div>{{ $wc }} {{ i18n "wordcount" | default "words" }}</div>
+  {{- end }}
+</div>

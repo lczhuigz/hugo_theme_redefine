@@ -1,0 +1,82 @@
+{{- $banner := site.Params.home_banner -}}
+{{- if eq $banner.style "fixed" }}
+  {{ partial "pages/home/home-banner-image.html" (dict "fixed" true "blurred" false) }}
+{{- end }}
+<section id="home-banner" class="transition-fade relative flex min-h-screen w-full box-border items-center justify-center overflow-hidden font-home will-change-transform">
+  {{- if ne $banner.style "fixed" }}
+    {{ partial "pages/home/home-banner-image.html" (dict "fixed" false "blurred" false) }}
+  {{- end }}
+  <div class="transition-fade-down relative flex min-h-svh box-border flex-col items-center justify-center">
+    <div class="home-title flex w-screen flex-col items-center justify-center text-center text-[length:var(--home-title-size)] leading-[var(--home-line-height)] font-medium text-home-banner-text-color">
+      <div class="tracking-tight">{{ ($banner.title | default site.Title) | safeHTML }}</div>
+      {{- $sub := $banner.subtitle | default (dict) -}}
+      {{- $subText := $sub.text | default (slice) -}}
+      {{- $hasSub := false -}}
+      {{- if reflect.IsSlice $subText }}{{- if gt (len $subText) 0 }}{{ $hasSub = true }}{{ end -}}{{- else if $subText }}{{ $hasSub = true }}{{- end -}}
+      {{- if or $hasSub $sub.hitokoto.enable }}
+      <p><i id="subtitle"></i></p>
+      {{- end }}
+    </div>
+
+    {{- if $banner.social_links.enable }}
+      {{- $style := $banner.social_links.style | default "default" -}}
+      {{- $flexDir := cond (eq $style "reverse") "flex-row-reverse" "flex-row" -}}
+      {{- $justify := cond (eq $style "center") "justify-center" "justify-between" -}}
+      {{- $scrollDisplay := cond (eq $style "center") "hidden" "flex" -}}
+      {{- $links := $banner.social_links.links | default (slice) -}}
+      {{- $qrs := $banner.social_links.qrs | default (slice) -}}
+      <div class="absolute bottom-0.5 flex w-full max-w-7xl items-center px-8 sm:px-12 {{ $flexDir }} {{ $justify }}">
+        <button id="scroll-to-main" type="button" aria-label="Scroll to content" title="Scroll to content" class="{{ $scrollDisplay }} aspect-square h-full cursor-pointer items-center justify-center rounded-full border border-white/20 bg-gray-300/50 p-3 backdrop-blur-lg dark:border-gray-500/30 dark:bg-gray-500/40">
+          <i class="fa-solid fa-arrow-down fa-fw fa-lg transition-transform hover:translate-y-1" aria-hidden="true"></i>
+        </button>
+        <div class="flex flex-row items-center gap-3 rounded-full border border-white/20 bg-gray-300/50 px-6 py-3 backdrop-blur-lg dark:border-gray-500/30 dark:bg-gray-500/40">
+          {{- range $links }}
+            {{- if .url }}
+              {{- $icon := .icon | default .name | default "" -}}
+              {{- $isEmail := eq $icon "email" -}}
+              {{- if eq $icon "email" -}}
+                {{- $icon = "fa-solid fa-at" -}}
+              {{- else if and (not (strings.Contains $icon "fa-")) (not (hasPrefix $icon "/")) (not (hasPrefix $icon "http")) -}}
+                {{- $icon = printf "fa-brands fa-%s" $icon -}}
+              {{- end -}}
+              {{- $url := .url -}}
+              {{- if and $isEmail (not (hasPrefix $url "mailto:")) }}{{ $url = printf "mailto:%s" $url }}{{ end -}}
+              <a href="{{ $url }}"{{ if not $isEmail }} target="_blank" rel="noopener noreferrer"{{ end }} aria-label="{{ .name | default .icon | default "Social link" }}">
+                {{- if strings.Contains $icon "fa-" }}
+                <i class="{{ $icon }} fa-fw fa-lg" aria-hidden="true"></i>
+                {{- else if $icon }}
+                <img src="{{ partial "helpers/resolve-url.html" $icon }}" alt="" class="h-5 w-5 object-contain" aria-hidden="true">
+                {{- end }}
+              </a>
+            {{- end }}
+          {{- end }}
+
+          {{- if gt (len $qrs) 0 }}
+          <div class="mx-0.5 h-4 w-px bg-home-banner-text-color/40" aria-hidden="true"></div>
+          {{- range $idx, $item := $qrs }}
+            {{- if $item.qr }}
+              {{- $icon := $item.icon | default $item.name | default "" -}}
+              {{- if and $icon (not (strings.Contains $icon "fa-")) (not (hasPrefix $icon "/")) (not (hasPrefix $icon "http")) -}}
+                {{- $icon = printf "fa-brands fa-%s" $icon -}}
+              {{- end -}}
+              {{- $qrId := printf "home-qr-%d" $idx -}}
+              <span class="qr group relative cursor-pointer" data-qr data-state="closed">
+                <button type="button" data-qr-trigger aria-controls="{{ $qrId }}" aria-expanded="false" aria-label="{{ $item.name | default "QR code" }}" class="flex items-center justify-center">
+                  {{- if strings.Contains $icon "fa-" }}
+                  <i class="{{ $icon }} fa-fw fa-lg" aria-hidden="true"></i>
+                  {{- else if $icon }}
+                  <img src="{{ partial "helpers/resolve-url.html" $icon }}" alt="" class="h-5 w-5 object-contain" aria-hidden="true">
+                  {{- end }}
+                </button>
+                <div id="{{ $qrId }}" data-qr-popup aria-hidden="true" class="invisible absolute right-0 bottom-0 mb-14 h-auto translate-y-0.5 overflow-hidden rounded-3xl border border-white/20 bg-rd-background-100/40 opacity-0 transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 dark:border-gray-500/30">
+                  <img class="w-64" src="{{ partial "helpers/resolve-url.html" $item.qr }}" alt="{{ $item.name | default "QR code" }}">
+                </div>
+              </span>
+            {{- end }}
+          {{- end }}
+          {{- end }}
+        </div>
+      </div>
+    {{- end }}
+  </div>
+</section>

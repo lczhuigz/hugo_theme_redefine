@@ -1,0 +1,27 @@
+{{- $posts := . -}}
+<div>
+  {{- range $posts.GroupByDate "2006" }}
+  <section class="mb-10 last:mb-0">
+    <h2 class="mb-3 flex items-center gap-4">
+      <span class="text-2xl sm:text-3xl font-semibold">{{ .Key }}</span>
+      <span class="text-2xl sm:text-3xl font-light text-rd-gray-800 tracking-tight">{{ len .Pages }} {{ if eq (len .Pages) 1 }}{{ i18n "post" | default "Post" }}{{ else }}{{ i18n "posts" | default "Posts" }}{{ end }}</span>
+    </h2>
+    <ol class="timeline pl-2 md:pl-8">
+      {{- range .Pages.GroupByDate "2006-01-02" }}
+      <li class="timeline-entry relative border-l border-rd-gray-alpha-400 pb-6 pl-6 last:pb-2">
+        <div class="mb-2 text-sm font-semibold text-rd-gray-900"><time datetime="{{ .Key }}">{{ (time.AsTime .Key).Format "Jan 2" }}</time></div>
+        <ul class="space-y-1.5">
+          {{- range .Pages }}
+          <li class="timeline-post relative">
+            <a href="{{ .RelPermalink }}" class="block w-fit max-w-full">
+              <span class="block text-lg leading-snug text-rd-gray-1000 [overflow-wrap:anywhere] md:text-xl">{{ .Title }}</span>
+            </a>
+          </li>
+          {{- end }}
+        </ul>
+      </li>
+      {{- end }}
+    </ol>
+  </section>
+  {{- end }}
+</div>

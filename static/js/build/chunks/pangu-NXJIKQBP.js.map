@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../../../assets/js/plugins/pangu.js"],
+  "sourcesContent": ["export default function initPangu() {\r\n  if (typeof pangu === \"undefined\") {\r\n    return;\r\n  }\r\n\r\n  // Add space between Chinese and English\r\n  pangu.spacingElementByClassName(\"markdown-body\");\r\n  pangu.autoSpacingPage();\r\n}\r\n"],
+  "mappings": "AAAe,SAARA,GAA6B,CAC9B,OAAO,MAAU,MAKrB,MAAM,0BAA0B,eAAe,EAC/C,MAAM,gBAAgB,EACxB",
+  "names": ["initPangu"]
+}

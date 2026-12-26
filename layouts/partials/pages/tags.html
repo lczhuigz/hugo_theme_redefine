@@ -1,0 +1,55 @@
+<div class="mb-4 pt-5 sm:mb-6 sm:pt-0 md:mb-8">
+  {{ partial "components/page-title.html" (dict "title" (.Title | default (i18n "tags" | default "Tags")) "showBorder" true) }}
+
+  {{- $tags := site.Taxonomies.tags.Alphabetical -}}
+  {{- if gt (len $tags) 0 }}
+    {{- if eq (site.Params.page_templates.tags_style | default "blur") "cloud" }}
+      {{- $minCount := 999999 -}}
+      {{- $maxCount := 0 -}}
+      {{- range $tags -}}
+        {{- if lt .Count $minCount }}{{ $minCount = .Count }}{{ end -}}
+        {{- if gt .Count $maxCount }}{{ $maxCount = .Count }}{{ end -}}
+      {{- end -}}
+      <div class="tags">
+        {{- range $tags }}
+          {{- $size := 1.2 -}}
+          {{- if gt $maxCount $minCount -}}
+            {{- $ratio := div (float (sub .Count $minCount)) (float (sub $maxCount $minCount)) -}}
+            {{- $size = add 1.0 (mul $ratio 2.2) -}}
+          {{- end -}}
+          <a href="{{ .Page.RelPermalink }}" style="font-size: {{ printf "%.2frem" $size }};">{{ .Page.LinkTitle }}</a>
+        {{- end }}
+      </div>
+    {{- else }}
+      {{- $blurClasses := slice "blur-sm" "blur-xs" "opacity-70" "blur-none" -}}
+      {{- $counts := slice -}}
+      {{- range $tags }}{{ $counts = $counts | append .Count }}{{ end -}}
+      {{- $uniqueCounts := sort ($counts | uniq) -}}
+      {{- $numTiers := len $uniqueCounts -}}
+      <ul class="group/tags flex list-none flex-wrap items-center justify-center p-0 leading-10">
+        {{- range $tags }}
+          {{- $count := .Count -}}
+          {{- $tierIdx := 3 -}}
+          {{- if gt $numTiers 1 -}}
+            {{- range $i, $c := $uniqueCounts -}}
+              {{- if eq $c $count -}}
+                {{- $tierIdx = int (math.Round (div (mul (float $i) 3.0) (float (sub $numTiers 1)))) -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+          {{- $blurClass := index $blurClasses $tierIdx -}}
+          <li>
+            <a class="relative m-2.5 block flex-1 rounded-2xl border border-rd-gray-alpha-400 bg-rd-background-100 px-6 py-3.5 text-2xl text-rd-gray-1000 transition-[filter,color,background-color,transform] duration-300 group-hover/tags:blur-none group-hover/tags:opacity-100 hover:bg-primary hover:!text-rd-primary-text active:translate-y-0.5 [&_i]:mr-1 [&_i]:opacity-30 [&_i]:!text-inherit {{ $blurClass }}" href="{{ .Page.RelPermalink }}">
+              <i class="fa-solid fa-hashtag" aria-hidden="true"></i>{{ .Page.LinkTitle }}
+              <span class="ml-2.5 inline-block min-w-9 rounded-sm bg-rd-gray-100 px-2 py-1 text-center text-2xl text-rd-gray-900">{{ $count }}</span>
+            </a>
+          </li>
+        {{- end }}
+      </ul>
+    {{- end }}
+  {{- end }}
+
+  {{- if .Content }}
+  <div class="markdown-body text-rd-gray-1000">{{ .Content }}</div>
+  {{- end }}
+</div>

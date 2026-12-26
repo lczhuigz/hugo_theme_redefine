@@ -1,0 +1,4 @@
+<div id="home-banner-background" class="transition-fade top-0 left-0 h-screen w-screen scale-125 box-border bg-cover will-change-transform sm:scale-110 {{ if .fixed }}fixed{{ else }}absolute{{ end }} {{ if .blurred }}blur-lg{{ end }}">
+  <img src="{{ partial "helpers/resolve-url.html" (site.Params.home_banner.image.light | default "/images/wallhaven-wqery6-light.webp") }}" alt="" class="h-full w-full object-cover dark:hidden" aria-hidden="true">
+  <img src="{{ partial "helpers/resolve-url.html" (site.Params.home_banner.image.dark | default "/images/wallhaven-wqery6-dark.webp") }}" alt="" class="hidden h-full w-full object-cover dark:block" aria-hidden="true">
+</div>

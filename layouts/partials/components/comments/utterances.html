@@ -1,0 +1,21 @@
+{{- $cfg := site.Params.comment.config.utterances -}}
+{{- if $cfg.repo }}
+<div id="utterances-container" data-utterances-theme-light="{{ $cfg.theme_light | default "github-light" }}" data-utterances-theme-dark="{{ $cfg.theme_dark | default "github-dark" }}"></div>
+<script{{ if ne site.Params.global.single_page false }} data-swup-reload-script{{ end }}>
+  (function() {
+    const container = document.getElementById("utterances-container");
+    if (!container) return;
+    container.innerHTML = "";
+    const isDark = document.body.classList.contains("dark-mode");
+    const s = document.createElement("script");
+    s.src = "https://utteranc.es/client.js";
+    s.async = true;
+    s.crossOrigin = "anonymous";
+    s.setAttribute("repo", {{ $cfg.repo | jsonify | safeJS }});
+    {{- if $cfg.issue_number }}s.setAttribute("issue-number", {{ printf "%v" $cfg.issue_number | jsonify | safeJS }});{{ else }}s.setAttribute("issue-term", {{ ($cfg.issue_term | default "pathname") | jsonify | safeJS }});{{ end }}
+    {{- with $cfg.label }}s.setAttribute("label", {{ . | jsonify | safeJS }});{{ end }}
+    s.setAttribute("theme", isDark ? container.dataset.utterancesThemeDark : container.dataset.utterancesThemeLight);
+    container.appendChild(s);
+  })();
+</script>
+{{- end }}

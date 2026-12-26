@@ -1,0 +1,24 @@
+{{- $mj := site.Params.plugins.mathjax -}}
+{{- if or (eq $mj.enable true) (eq $mj.every_page true) (eq .Params.mathjax true) (eq .Params.math true) -}}
+  {{- $singleDollars := true -}}
+  {{- if isset $mj "single_dollars" }}{{ $singleDollars = $mj.single_dollars }}{{ end -}}
+  {{- $cdn := $mj.cdn | default "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" -}}
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: {{ if $singleDollars }}[['$', '$'], ['\\(', '\\)']]{{ else }}[['\\(', '\\)']]{{ end }},
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="{{ $cdn }}"{{ if ne site.Params.global.single_page false }} data-swup-reload-script{{ end }}></script>
+  <script{{ if ne site.Params.global.single_page false }} data-swup-reload-script{{ end }}>
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      window.MathJax.typesetPromise();
+    }
+  </script>
+{{- end -}}

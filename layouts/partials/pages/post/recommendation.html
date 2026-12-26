@@ -1,0 +1,23 @@
+{{- $rec := site.Params.articles.recommendation -}}
+{{- if $rec.enable }}
+  {{- $limit := int ($rec.limit | default 3) -}}
+  {{- $mobileLimit := int ($rec.mobile_limit | default 2) -}}
+  {{- $placeholder := partial "helpers/resolve-url.html" ($rec.placeholder | default "/images/wallhaven-wqery6-light.webp") -}}
+  {{- $related := site.RegularPages.Related . | first $limit -}}
+  {{- if gt (len $related) 0 }}
+  <section class="overflow-visible px-2 sm:px-6 md:px-8">
+    <div class="mt-10 text-xl font-bold md:text-3xl">
+      <span>{{ $rec.title | default "推荐阅读" }}</span>
+    </div>
+    <div class="flex flex-wrap justify-between overflow-visible py-2.5">
+      {{- range $idx, $item := $related }}
+      {{- $img := partial "helpers/resolve-thumbnail.html" $item | default $placeholder -}}
+      <a class="mt-[15px] flex max-h-[200px] w-[32%] flex-wrap content-center items-center justify-center overflow-hidden rounded-2xl border border-rd-gray-alpha-400 bg-rd-background-100 !p-3 max-[768px]:w-[49%]{{ if ge $idx $mobileLimit }} max-[768px]:hidden{{ end }}" href="{{ $item.RelPermalink }}" title="{{ $item.Title }}" rel="bookmark">
+        <img src="{{ $img }}" alt="{{ $item.Title }}" class="!-mx-3 !-mt-3 !mb-0 flex h-[150px] !w-[calc(100%+24px)] !max-w-none object-cover" loading="lazy">
+        <span class="mt-2 block overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:1]">{{ $item.Title }}</span>
+      </a>
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+{{- end }}
