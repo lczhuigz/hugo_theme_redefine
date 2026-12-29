@@ -27,7 +27,7 @@
         {{ now.Year }}&nbsp;&nbsp;{{ ($footer.icon | default `<i class="fa-regular fa-computer-classic"></i>`) | safeHTML }}&nbsp;&nbsp;<a href="{{ site.Home.RelPermalink }}">{{ site.Params.info.author | default site.Title }}</a>
         {{- if $footer.statistics }}
         <p class="space-x-0.5">
-          <span>{{ printf (i18n "site_posts" | default "%d posts in total") (len $allPosts) }}</span>
+          <span>{{ printf (i18n "site_posts" | default "%s posts in total") (printf "%d" (len $allPosts)) }}</span>
           <span>{{ printf (i18n "site_wordcount" | default "%s words in total") $wordDisplay }}</span>
         </p>
         {{- end }}

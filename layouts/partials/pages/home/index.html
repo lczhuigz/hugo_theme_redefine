@@ -1,11 +1,4 @@
-{{- $mainSections := site.Params.mainsections | default (slice "posts") -}}
-{{- $allPosts := where site.RegularPages "Section" "in" $mainSections -}}
-{{- $stickyPosts := where $allPosts "Params.sticky" true -}}
-{{- $stickyNumPosts := where $allPosts "Params.sticky" "gt" 0 -}}
-{{- $pinned := union $stickyPosts $stickyNumPosts -}}
-{{- $regular := $allPosts | complement $pinned -}}
-{{- $sortedPosts := ($pinned.ByDate.Reverse) | append ($regular.ByDate.Reverse) -}}
-{{- $paginator := .Paginate $sortedPosts -}}
+{{- $paginator := .Paginator -}}
 <div class="flex w-9/10 items-start justify-center gap-10 sm:w-6/7">
   {{- if ne site.Params.home.sidebar.enable false }}
     {{ partial "pages/home/sidebar.html" . }}

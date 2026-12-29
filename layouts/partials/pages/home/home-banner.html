@@ -68,8 +68,8 @@
                   <img src="{{ partial "helpers/resolve-url.html" $icon }}" alt="" class="h-5 w-5 object-contain" aria-hidden="true">
                   {{- end }}
                 </button>
-                <div id="{{ $qrId }}" data-qr-popup aria-hidden="true" class="invisible absolute right-0 bottom-0 mb-14 h-auto translate-y-0.5 overflow-hidden rounded-3xl border border-white/20 bg-rd-background-100/40 opacity-0 transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 dark:border-gray-500/30">
-                  <img class="w-64" src="{{ partial "helpers/resolve-url.html" $item.qr }}" alt="{{ $item.name | default "QR code" }}">
+                <div id="{{ $qrId }}" data-qr-popup aria-hidden="true" class="invisible absolute right-0 bottom-full z-50 mb-6 w-64 max-w-[calc(100vw-4rem)] translate-y-1 overflow-hidden rounded-3xl border border-white/20 bg-rd-background-100/90 p-2 shadow-rd backdrop-blur-lg opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 dark:border-gray-500/30">
+                  <img class="block h-auto w-full max-w-none rounded-2xl" src="{{ partial "helpers/resolve-url.html" $item.qr }}" alt="{{ $item.name | default "QR code" }}">
                 </div>
               </span>
             {{- end }}
